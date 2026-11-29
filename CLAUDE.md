@@ -1,0 +1,57 @@
+# Kvanta Terminál
+
+Vlastní „Bloomberg terminál“ inspirovaný open-source projektem Fincept Terminal (reel @nishantaqc + PDF „3 GitHub Repos to Build Your Own Trading Algorithm for Free“). Celá aplikace je jeden soubor `index.html` (HTML + CSS + JS, bez buildu, bez závislostí kromě Google Fonts).
+
+Repozitář: `dv7kjkk6kd-star/kvanta` (soukromý) – https://github.com/dv7kjkk6kd-star/kvanta
+
+Uživatel: Daniel, píše česky – odpovídej a piš UI texty česky (tykání). Obchoduje/učí se tradovat, Mac (Apple Silicon).
+
+Publikovaná verze (claude.ai artifact): https://claude.ai/artifact/EmDv72RzoNit7gpk4Btqxn
+(slug `6f737ceb-b02b-4e9c-b9dc-dd3785ef3e1b`, má deklarovanou capability `mcp` na konektor „Alpha Vantage MCP Server“).
+
+## Spuštění
+
+- Otevři `index.html` v prohlížeči. Bez konektoru běží v režimu SIM (simulovaná historie navázaná na skutečné závěrečné ceny z 27. 11. 2026).
+- **Živá data lokálně:** do `.env` dej `AV_KEY=tvuj_klic`, spusť `python3 server.py` a otevři http://127.0.0.1:8765. `server.py` (jen stdlib) servíruje pouze `index.html` a přeposílá `/api/av?function=…` na REST Alpha Vantage, má whitelist funkcí, mapuje `COMPANY_OVERVIEW`→`OVERVIEW` a drží cache v paměti (TTL z parametru `ttl`, limity se do cache neukládají). V `index.html` je objekt `LOCAL` se stejným rozhraním jako MCP konektor, takže `av()` se nemění. REST vrací JSON, parsery ho umí. Self-check: `python3 tests/test_server.py`.
+- Test: `pip install playwright && playwright install chromium && cd tests && python browser_test.py` – projde všechny záložky na desktopu i mobilu, jednou s napodobeným Alpha Vantage (`mock-alpha-vantage.js`), vypíše JS chyby a přetečení šířky, screenshoty do `tests/shots/`.
+
+## Záložky (hash routing `#trhy #robot #kopie #makro #agenti #riziko #dcf`)
+
+- **Trhy** – watchlist z uživatelovy aplikace Akcie (indexy, 8 akcií, 10 krypto), svíčkový graf (canvas), SMA 20/50/200, paper účet 100 000 $ (localStorage), objednávky, pozice, historie.
+- **Robot** – 24 strategií v poli `ST` (trend, návrat k průměru, volatilita, sezónnost, makro, kup a drž), backtest s frakční expozicí (`backtest()`), porovnání všech strategií, mřížková optimalizace prvních dvou parametrů, živý robot na paper účtu (obchoduje jen vlastní pozici `RB.q`). Portfoliové strategie: rotace podle momenta, duální momentum, paritní riziko, rovné váhy.
+- **Kopírovat** – 26 obchodů Kongresu (snímek k 27. 11. 2026, pole `CONG`) a 13F portfolia Berkshire, Pershing Square, Duquesne (pole `FUNDS`, Q3 2026). Kopírování do paper účtu bere cenu přes `GLOBAL_QUOTE`.
+- **Makro** – kalendář prosinec 2026 (Fed 8.–9. 12., NFP 4. 12., CPI 10. 12., ČNB 17. 12.), kontext, 6 makro řad (CPI, Fed funds, nezaměstnanost, 10Y výnos, reálné HDP, inflace) – SIM nebo živě z Alpha Vantage.
+- **AI agenti** – 12 pravidlových agentů (Graham, Buffett, Dalio styl, momentum, technik, kvant, risk, sentiment, makro, obchodník, PM). Fundamenty z `COMPANY_OVERVIEW`, zprávy z `NEWS_SENTIMENT`. Bez dat nic nevymýšlí.
+- **Riziko** – váhy, VaR/CVaR, Sharpe, max. propad, efektivní hranice (2 500 náhodných portfolií), korelace.
+- **DCF** – 5leté FCF + terminální hodnota, citlivostní tabulka WACC × g; předvyplní tržby/akcie/marži z fundamentů.
+- Dole import vlastního CSV (Yahoo export).
+
+## Alpha Vantage (důležité, ověřeno živými voláními)
+
+- V artifactu se volá přes `const mcp = await window.claude.use('mcp')`, `mcp.callTool('Alpha Vantage MCP Server', TOOL, args, {cache:{staleTime, gcTime}})`. Mimo claude.ai `window.claude` neexistuje → SIM režim. Pro lokální/standalone verzi je potřeba vlastní backend s API klíčem (REST `https://www.alphavantage.co/query?function=...&apikey=...`).
+- Free tier: **25 dotazů denně** – stránka počítá využití (`kv-use` v localStorage), cache 12 h.
+- Výchozí formát je **CSV**, nejnovější řádek první (`timestamp,open,high,low,close,volume`). Velké odpovědi chodí jako **náhled**: `{preview:true, data_type:'csv', total_lines, sample_lines:730, sample_data:"csv…"}` – řeší `unprev()`.
+- `TIME_SERIES_DAILY` free = jen `outputsize=compact` (100 svíček). Pro delší historii `TIME_SERIES_WEEKLY` (stránka ho při volbě „Týdenní“ stáhne sama).
+- Krypto: `DIGITAL_CURRENCY_DAILY` / `_WEEKLY` s `market:'USD'`. Indexy přes ETF: SPX→SPY, NDX→QQQ, DJI→DIA.
+- Fundamenty: nástroj se jmenuje `COMPANY_OVERVIEW` (ne OVERVIEW).
+- `CONGRESS_TRADES` existuje, ale pro NVDA vrátil `{}` → proto je tabulka politiků statický snímek z webu. `INSTITUTIONAL_HOLDINGS`, `INSIDER_TRANSACTIONS`, `POLITICIAN_METADATA`, `EARNINGS_CALENDAR`, `TOP_GAINERS_LOSERS` jsou k dispozici – zatím nevyužité.
+- Bitcoin je v `index.html` zapečený jako skutečná data (`SEED_BTC`, 400 dní do 28. 11. 2026).
+
+## Zdroje dat ve snímcích
+
+- Ceny 27. 11. 2026 z uživatelovy aplikace Akcie (Yahoo Finance). Kurz EUR/USD 1,0928 odvozený z BTC-EUR/BTC-USD.
+- Kongres: davemanuel.com, benzinga.com/government-trades, congressstock.com (stav 27. 11. 2026).
+- 13F: heygotrade.com (Berkshire), stockhub.kr (Pershing, Duquesne), tikr.com.
+- Kalendář: federalreserve.gov, bls.gov, cnb.cz.
+
+## Známá omezení / nápady na další krok
+
+- Lokální backend hotový (`server.py`, 29. 11. 2026). Cache je jen v paměti, takže se po restartu serveru stahuje znovu.
+- Simulované ceny se „hýbou“ každé 1,5 s (nová svíčka po 12 s) – jen pro SIM symboly.
+- Portfoliové backtesty zarovnávají řady podle posledních N svíček (krypto má i víkendy).
+- Kód je záměrně v jednom souboru; při růstu rozdělit na moduly (data, strategie, UI).
+- Žádné skutečné obchodování – vše paper. Napojení na brokera neprovádět bez výslovného souhlasu uživatele.
+
+## Skilly uživatele
+
+V `.claude/skills/` jsou uživatelovy vlastní skilly (partak-na-rozhodovani, ucetni-a-pravnik, company-valuation, diversification, forward-risk) – Claude Code je v tomto projektu načte automaticky.
