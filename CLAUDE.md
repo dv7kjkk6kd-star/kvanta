@@ -2,7 +2,8 @@
 
 Vlastní „Bloomberg terminál“ inspirovaný open-source projektem Fincept Terminal (reel @nishantaqc + PDF „3 GitHub Repos to Build Your Own Trading Algorithm for Free“). Celá aplikace je jeden soubor `index.html` (HTML + CSS + JS, bez buildu, bez závislostí kromě Google Fonts).
 
-Repozitář: `dv7kjkk6kd-star/kvanta` (soukromý) – https://github.com/dv7kjkk6kd-star/kvanta
+Repozitář: `dv7kjkk6kd-star/kvanta` (veřejný kvůli GitHub Pages) – https://github.com/dv7kjkk6kd-star/kvanta
+Web: https://dv7kjkk6kd-star.github.io/kvanta/ (Pages z `main` /, bez serveru → běží v režimu SIM)
 
 Uživatel: Daniel, píše česky – odpovídej a piš UI texty česky (tykání). Obchoduje/učí se tradovat, Mac (Apple Silicon).
 
