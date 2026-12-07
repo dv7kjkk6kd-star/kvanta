@@ -1,6 +1,14 @@
 # Kvanta Terminál
 
-Vlastní „Bloomberg terminál“ inspirovaný open-source projektem Fincept Terminal (reel @nishantaqc + PDF „3 GitHub Repos to Build Your Own Trading Algorithm for Free“). Celá aplikace je jeden soubor `index.html` (HTML + CSS + JS, bez buildu, bez závislostí kromě Google Fonts).
+Vlastní „Bloomberg terminál“ inspirovaný open-source projektem Fincept Terminal (reel @nishantaqc + PDF „3 GitHub Repos to Build Your Own Trading Algorithm for Free“). Bez buildu, čisté HTML/CSS/JS.
+
+## Struktura webu (od 7. 12. 2026, podle skillu web-z-inspirace)
+
+- `index.html` – úvodní landing (shader, X-ray hero, LED páska, bento rozcestník). `robot/`, `kopirovani/`, `riziko/`, `makro/` – každé téma vlastní stránka s hračkou (backtest SMA, feed + coin kostka, Monte Carlo VaR/CVaR, odpočet do Fedu). Sdílené `style.css`, `app.js` (moduly se spouštějí podle prvků na stránce), `data.js` (BTC 400 dní, CONG, FUNDS, CAL).
+- `terminal/index.html` – původní terminál (jeden soubor, Google Fonts), logo vede zpět na úvod.
+- `404.html`, `og.jpg` (1200×630), `icon.svg`, `favicon.png`, `apple-touch-icon.png`, `.nojekyll`.
+- Písma Fontshare: Tanker, Satoshi, Azeret Mono. Paleta: navy #0b1446, lime #c8ff3d, blue #3a6bff, coral #ff5c6c, mint #25e0a4, cream #fff6e3.
+- Náhled: `~/Documents/.claude/launch.json` konfigurace `kvanta` (port 8041, statický server).
 
 Repozitář: `dv7kjkk6kd-star/kvanta` (veřejný kvůli GitHub Pages) – https://github.com/dv7kjkk6kd-star/kvanta
 Web: https://dv7kjkk6kd-star.github.io/kvanta/ (Pages z `main` /, bez serveru → běží v režimu SIM)
@@ -12,8 +20,8 @@ Publikovaná verze (claude.ai artifact): https://claude.ai/artifact/EmDv72RzoNit
 
 ## Spuštění
 
-- Otevři `index.html` v prohlížeči. Bez konektoru běží v režimu SIM (simulovaná historie navázaná na skutečné závěrečné ceny z 27. 11. 2026).
-- **Živá data lokálně:** do `.env` dej `AV_KEY=tvuj_klic`, spusť `python3 server.py` a otevři http://127.0.0.1:8765. `server.py` (jen stdlib) servíruje pouze `index.html` a přeposílá `/api/av?function=…` na REST Alpha Vantage, má whitelist funkcí, mapuje `COMPANY_OVERVIEW`→`OVERVIEW` a drží cache v paměti (TTL z parametru `ttl`, limity se do cache neukládají). V `index.html` je objekt `LOCAL` se stejným rozhraním jako MCP konektor, takže `av()` se nemění. REST vrací JSON, parsery ho umí. Self-check: `python3 tests/test_server.py`.
+- Otevři `terminal/index.html` v prohlížeči. Bez konektoru běží v režimu SIM (simulovaná historie navázaná na skutečné závěrečné ceny z 27. 11. 2026).
+- **Živá data lokálně:** do `.env` dej `AV_KEY=tvuj_klic`, spusť `python3 server.py` a otevři http://127.0.0.1:8765/terminal/. `server.py` (jen stdlib) servíruje statické soubory webu (jen .html/.css/.js/.svg/.png/.jpg, nikdy skryté soubory, `tests/` ani nic mimo složku) a přeposílá `/api/av?function=…` na REST Alpha Vantage, má whitelist funkcí, mapuje `COMPANY_OVERVIEW`→`OVERVIEW` a drží cache v paměti (TTL z parametru `ttl`, limity se do cache neukládají). V `terminal/index.html` je objekt `LOCAL` se stejným rozhraním jako MCP konektor, takže `av()` se nemění. REST vrací JSON, parsery ho umí. Self-check: `python3 tests/test_server.py`.
 - Test: `pip install playwright && playwright install chromium && cd tests && python browser_test.py` – projde všechny záložky na desktopu i mobilu, jednou s napodobeným Alpha Vantage (`mock-alpha-vantage.js`), vypíše JS chyby a přetečení šířky, screenshoty do `tests/shots/`.
 
 ## Záložky (hash routing `#trhy #robot #kopie #makro #agenti #riziko #dcf`)

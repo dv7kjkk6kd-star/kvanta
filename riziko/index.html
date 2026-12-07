@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riziko — Kvanta</title>
+<meta name="description" content="2 000 simulací budoucnosti: kolik můžeš ztratit ve špatný měsíc. VaR a CVaR srozumitelně.">
+<meta name="theme-color" content="#ff5c6c">
+<meta property="og:description" content="2 000 simulací budoucnosti: kolik můžeš ztratit ve špatný měsíc. VaR a CVaR srozumitelně."><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Riziko — Kvanta"><meta property="og:image" content="https://dv7kjkk6kd-star.github.io/kvanta/og.jpg">
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="icon" type="image/svg+xml" href="../icon.svg"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=tanker@400&f[]=satoshi@500,700,900&f[]=azeret-mono@500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Přeskočit na obsah</a>
+<div id="progress" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div><canvas id="confetti" aria-hidden="true"></canvas>
+<header class="top"><div class="wrap"><div class="bar">
+  <a class="logo" href="../" aria-label="Kvanta, úvod"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c8ff3d"/><path d="M6 22l6-7 5 4 9-11" stroke="#0b1446" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Kvanta</a>
+  <nav id="nav" aria-label="Stránky"><a href="../robot/">Robot</a><a href="../kopirovani/">Kopírovat</a><a href="./" aria-current="page">Riziko</a><a href="../makro/">Makro</a><a href="../terminal/">Terminál</a></nav>
+  <button class="theme" type="button" aria-label="Přepnout motiv">🌙</button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+</div></div></header>
+
+<main id="main">
+<section style="background:var(--coral);color:#fff;padding-top:170px">
+  <div class="blob" data-speed=".12" style="width:440px;height:440px;background:var(--sun);right:-140px;top:40px;opacity:.5"></div>
+  <div class="wrap">
+    <div class="proj" style="--c:var(--navy)"><span class="no">03.</span><div><h1 class="split" data-auto style="font-size:clamp(80px,12vw,180px)">Riziko</h1><small style="color:#fff">MONTE CARLO · VAR · CVAR</small></div></div>
+    <p class="caption reveal" style="color:#ffd4d9;margin-top:30px">Zisk tě zajímá. <b style="color:#fff">Ale nejdřív si spočítej,</b> kolik můžeš <span class="hl">ztratit.</span></p>
+  </div>
+</section>
+
+<section class="s-cream">
+  <div class="wrap">
+    <span class="eyebrow track"><i></i>Hračka · 2 000 budoucností</span>
+    <h2 class="split" style="margin-bottom:30px">Kolik je v sázce?</h2>
+    <div class="sim">
+      <div class="panel reveal">
+        <label for="amt">Kolik investuješ · <span class="val" id="amtV">100 000 Kč</span></label><input id="amt" type="range" min="10000" max="1000000" step="10000" value="100000">
+        <label>Jak divoké aktivum</label>
+        <div class="seg" id="vols"><button type="button" data-v="btc" aria-pressed="true">Bitcoin (z dat)</button><button type="button" data-v="20" aria-pressed="false">Klidné · 20 %</button><button type="button" data-v="35" aria-pressed="false">Divoké · 35 %</button></div>
+        <label for="vol">Roční volatilita · <span class="val" id="volV">–</span></label><input id="vol" type="range" min="5" max="120" step="1" value="50">
+        <label for="days">Jak dlouho držíš · <span class="val" id="daysV">30 dní</span></label><input id="days" type="range" min="5" max="365" step="5" value="30">
+        <p class="note">Volatilita Bitcoinu spočítaná z 399 denních výnosů: <b id="btcVol">–</b> ročně. Simulace předpokládá nulový průměrný výnos, takže nic nepředpovídá, jen ukazuje rozptyl.</p>
+      </div>
+      <div class="dark reveal">
+        <canvas id="burst" style="width:100%;height:340px" role="img" aria-label="Vějíř 140 simulovaných cest hodnoty investice: zelené skončí nad vkladem, červené pod ním, žlutá čára je VaR 95 %"></canvas>
+        <div style="display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-top:10px">
+          <div><small style="font:700 11px var(--mono);letter-spacing:.16em;color:#8e97c9">VaR 95 % · ŠPATNÝ, NE NEJHORŠÍ PŘÍPAD</small><div class="big ye" id="var">0</div></div>
+          <button class="btn primary mag" type="button" id="again">↻ Pustit znovu</button>
+        </div>
+        <div class="tiles" style="margin-top:14px">
+          <div class="tile"><small>CVaR (průměr 5 % nejhorších)</small><b class="dn" id="cvar">–</b></div>
+          <div class="tile"><small>Šance na ztrátu</small><b id="pl">–</b></div>
+          <div class="tile"><small>Nejlepší · nejhorší cesta</small><b style="font-size:16px"><span class="up" id="best2">–</span><br><span class="dn" id="worst">–</span></b></div>
+        </div>
+        <p class="note" id="varTxt" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s-lime">
+  <div class="wrap">
+    <div class="head"><div><span class="eyebrow track"><i></i>Slovníček</span><h2 class="split">Tři čísla, která musíš znát.</h2></div><p class="reveal">Najeď na kartu, otočí se a ukáže příklad.</p></div>
+    <div class="bento flips">
+      <div class="flip reveal" tabindex="0"><div class="fi"><div class="ff c-navy"><span class="idx">VaR</span><h3>Value at Risk</h3><p>Hranice, pod kterou spadne jen 5 % nejhorších výsledků.</p></div><div class="fb c-blue"><p>VaR 95 % = 8 000 Kč znamená: v 95 případech ze 100 neztratíš víc než 8 000 Kč.</p></div></div></div>
+      <div class="flip reveal" tabindex="0"><div class="fi"><div class="ff c-coral"><span class="idx">CVaR</span><h3>Když to bouchne</h3><p>Průměr těch 5 % nejhorších výsledků.</p></div><div class="fb c-navy"><p>Když nastane ten špatný den, kolik průměrně ztratíš. Vždy je to víc než VaR.</p></div></div></div>
+      <div class="flip reveal" tabindex="0"><div class="fi"><div class="ff c-mint"><span class="idx">σ</span><h3>Volatilita</h3><p>Jak moc cena skáče nahoru a dolů za rok.</p></div><div class="fb c-violet"><p>Dvojnásobná volatilita znamená zhruba dvojnásobný VaR. Za 4× delší dobu zhruba 2× větší.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="s-cream" style="padding-top:90px">
+  <div class="wrap">
+    <a class="next" href="../makro/" data-key="next"><span class="n">DALŠÍ · 04</span><h3>Makro</h3><span class="arr" aria-hidden="true">→</span></a>
+    <div class="pager"><a href="../kopirovani/" data-key="prev">← Kopírovat</a><span>03 / 05</span><a href="../makro/">Makro →</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><p class="disc">Výpočet v prohlížeči: geometrický Brownův pohyb, 2 000 cest, denní krok, nulový drift, pevné semínko náhody. Skutečné trhy mají tlustší konce než normální rozdělení, takže skutečné ztráty bývají horší. Vzdělávací projekt, ne investiční doporučení.</p></div><div class="wordmark" aria-hidden="true">RIZIKO</div></footer>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

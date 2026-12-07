@@ -6,7 +6,7 @@ async def run(b,w,h,tag,mock):
     pg=await b.new_page(viewport={'width':w,'height':h});errs=[]
     pg.on('pageerror',lambda e:errs.append('PE '+str(e)));pg.on('console',lambda m:errs.append('CE '+m.text) if m.type=='error' else None)
     if mock: await pg.add_init_script(MOCK)
-    await pg.goto('file://'+__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','index.html'))+'');await pg.wait_for_timeout(1200)
+    await pg.goto('file://'+__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','terminal','index.html'))+'');await pg.wait_for_timeout(1200)
     async def shot(n,full=False):
         await pg.screenshot(path=f'shots/v_{tag}_{n}.png',full_page=full)
         sw=await pg.evaluate('document.documentElement.scrollWidth')

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makro — Kvanta</title>
+<meta name="description" content="Odpočet do Fedu, inflace a ČNB. Prosinec 2026 v jednom kalendáři.">
+<meta name="theme-color" content="#0b1446">
+<meta property="og:description" content="Odpočet do Fedu, inflace a ČNB. Prosinec 2026 v jednom kalendáři."><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Makro — Kvanta"><meta property="og:image" content="https://dv7kjkk6kd-star.github.io/kvanta/og.jpg">
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="icon" type="image/svg+xml" href="../icon.svg"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=tanker@400&f[]=satoshi@500,700,900&f[]=azeret-mono@500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Přeskočit na obsah</a>
+<div id="progress" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div><canvas id="confetti" aria-hidden="true"></canvas>
+<header class="top"><div class="wrap"><div class="bar">
+  <a class="logo" href="../" aria-label="Kvanta, úvod"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c8ff3d"/><path d="M6 22l6-7 5 4 9-11" stroke="#0b1446" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Kvanta</a>
+  <nav id="nav" aria-label="Stránky"><a href="../robot/">Robot</a><a href="../kopirovani/">Kopírovat</a><a href="../riziko/">Riziko</a><a href="./" aria-current="page">Makro</a><a href="../terminal/">Terminál</a></nav>
+  <button class="theme" type="button" aria-label="Přepnout motiv">🌙</button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+</div></div></header>
+
+<main id="main">
+<section class="hero" style="min-height:92vh">
+  <canvas id="arc" class="bg" style="background:var(--navy)" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="proj" style="--c:var(--lime)"><span class="no">04.</span><div><h1 class="split" data-auto style="font-size:clamp(80px,12vw,180px)">Makro</h1><small style="color:#c9d0ff">FED · INFLACE · ČNB</small></div></div>
+    <p class="caption reveal" style="color:#8e97c9;margin-top:30px">Jedna věta šéfa Fedu <b style="color:#fff">pohne celým trhem</b> víc než <span class="hl">tisíc tipů.</span></p>
+    <p style="font:700 13px var(--mono);letter-spacing:.2em;color:var(--lime);margin:30px 0 12px">DALŠÍ UDÁLOST · <span id="cdName" style="color:#fff;letter-spacing:.05em"></span></p>
+    <div class="count" id="cd" role="timer" aria-live="off"><div><b>00</b><span>dní</span></div><div><b>00</b><span>hodin</span></div><div><b>00</b><span>minut</span></div><div><b>00</b><span>sekund</span></div></div>
+  </div>
+</section>
+
+<section class="s-cream">
+  <div class="wrap" style="display:grid;grid-template-columns:1fr 1.4fr;gap:50px">
+    <div style="position:sticky;top:120px;align-self:start">
+      <span class="eyebrow track"><i></i>Prosinec 2026</span>
+      <h2 class="split">Kalendář, který hýbe trhem.</h2>
+      <p class="lead reveal">Časy jsou středoevropské (SEČ). Limetková karta je to, co přijde jako další. Osa se kreslí, jak scrolluješ.</p>
+      <a class="btn ink mag reveal" href="../terminal/#makro" style="margin-top:14px">Makro data v terminálu →</a>
+    </div>
+    <div class="cal" id="cal"></div>
+  </div>
+</section>
+
+<section class="s-blue">
+  <div class="wrap">
+    <div class="head"><div><span class="eyebrow track"><i></i>Proč na tom záleží</span><h2 class="split">Co čekat od čeho.</h2></div><p class="reveal">Ne předpověď, jen obvyklá logika, jak trh na zprávy reaguje.</p></div>
+    <div class="bento">
+      <div class="card wide c-lime tilt reveal"><span class="idx">FED</span><div class="emo" aria-hidden="true">🏦</div><h3>Sazby</h3><p>Vyšší sazby zdražují úvěry a obvykle tlačí na růstové akcie a krypto. Trh reaguje hlavně na překvapení proti očekávání.</p></div>
+      <div class="card wide c-navy tilt reveal"><span class="idx">CPI</span><div class="emo" aria-hidden="true">🛒</div><h3>Inflace</h3><p>Vyšší inflace, než se čekalo, zvyšuje šanci, že Fed sazby nesníží. V prosinci vychází den po rozhodnutí Fedu.</p></div>
+      <div class="card c-coral tilt reveal"><span class="idx">NFP</span><div class="emo" aria-hidden="true">👷</div><h3>Práce</h3><p>Silný trh práce = méně důvodů sazby snižovat.</p></div>
+      <div class="card c-mint tilt reveal"><span class="idx">ČNB</span><div class="emo" aria-hidden="true">🇨🇿</div><h3>Koruna</h3><p>Sazby ČNB hýbou kurzem koruny a tím i tím, kolik tě stojí americké akcie.</p></div>
+      <div class="card c-violet tilt reveal"><span class="idx">FOMC</span><div class="emo" aria-hidden="true">📝</div><h3>Zápis</h3><p>Zápis z jednání ukáže, jak jednotní byli členové Fedu.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s-cream" style="padding-top:90px">
+  <div class="wrap">
+    <a class="next" href="../terminal/" data-key="next"><span class="n">DALŠÍ · 05</span><h3>Terminál</h3><span class="arr" aria-hidden="true">→</span></a>
+    <div class="pager"><a href="../riziko/" data-key="prev">← Riziko</a><span>04 / 05</span><a href="../terminal/">Terminál →</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><p class="disc">Kalendář: federalreserve.gov, bls.gov, cnb.cz (stav 27. 11. 2026). Termíny se mohou změnit, ověř si je u zdroje. Vzdělávací projekt, ne investiční doporučení.</p></div><div class="wordmark" aria-hidden="true">MAKRO</div></footer>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

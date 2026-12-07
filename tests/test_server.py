@@ -24,8 +24,9 @@ assert len(calls) == 1 and 'apikey=TESTKEY' in calls[0]
 get('/api/av?function=COMPANY_OVERVIEW&symbol=AAPL'); assert 'function=OVERVIEW' in calls[-1]
 get('/api/av?function=GLOBAL_QUOTE&symbol=LIMIT'); get('/api/av?function=GLOBAL_QUOTE&symbol=LIMIT')
 assert sum('LIMIT' in c for c in calls) == 2  # chyba/limit se nekešuje
-for bad in ('/api/av?function=LISTING_STATUS', '/.env', '/server.py'):
+for bad in ('/api/av?function=LISTING_STATUS', '/.env', '/server.py', '/.git/config', '/%2e%2e/etc/passwd', '/tests/test_server.py', '/../kvanta/server.py'):
     try: get(bad); assert False, bad
     except urllib.error.HTTPError as e: assert e.code in (400, 404), bad
 assert b'Kvanta' in get('/').read()
+assert b'KVANTA' in get('/terminal/').read() and get('/app.js').headers['Content-Type'].startswith('text/javascript')
 print('server OK')

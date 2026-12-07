@@ -1,6 +1,6 @@
 """Kvanta – lokální server: servíruje index.html a přeposílá dotazy na Alpha Vantage s klíčem z .env.
 
-Spuštění:  python3 server.py   →  http://127.0.0.1:8765
+Spuštění:  python3 server.py   →  http://127.0.0.1:8765 (úvod), /terminal/ (terminál s živými daty)
 .env:      AV_KEY=tvuj_klic    (zdarma na https://www.alphavantage.co/support/#api-key)
 """
 import json, os, ssl, time, urllib.parse, urllib.request
@@ -45,6 +45,23 @@ def build_url(qs, key):
     return 'https://www.alphavantage.co/query?' + urllib.parse.urlencode(args), ck
 
 
+TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+         '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg'}
+
+
+def static_file(path):
+    """Soubor webu pro danou cestu, nebo None. Jen povolené přípony, žádné skryté soubory (.env) a nic mimo ROOT."""
+    parts = [p for p in urllib.parse.unquote(path).split('/') if p]
+    if any(p.startswith('.') for p in parts) or (parts and parts[0] == 'tests'):
+        return None
+    f = os.path.realpath(os.path.join(ROOT, *parts))
+    if os.path.isdir(f):
+        f = os.path.join(f, 'index.html')
+    if not f.startswith(ROOT + os.sep) or os.path.splitext(f)[1] not in TYPES or not os.path.isfile(f):
+        return None
+    return f
+
+
 class H(BaseHTTPRequestHandler):
     def send(self, code, body, ctype='application/json; charset=utf-8', extra=()):
         b = body if isinstance(body, bytes) else body.encode()
@@ -58,9 +75,10 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
-        if u.path in ('/', '/index.html'):  # jen index.html, nikdy ne .env ani jiné soubory
-            with open(os.path.join(ROOT, 'index.html'), 'rb') as f:
-                return self.send(200, f.read(), 'text/html; charset=utf-8')
+        f = static_file(u.path)
+        if f:
+            with open(f, 'rb') as fh:
+                return self.send(200, fh.read(), TYPES[os.path.splitext(f)[1]])
         if u.path == '/api/ping':
             return self.send(200, json.dumps({'key': bool(KEY)}))
         if u.path == '/api/av':

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot — Kvanta</title>
+<meta name="description" content="Pusť obchodního robota na 400 dní skutečného Bitcoinu a porovnej ho s „kup a drž“.">
+<meta name="theme-color" content="#0b1446">
+<meta property="og:description" content="Pusť obchodního robota na 400 dní skutečného Bitcoinu a porovnej ho s „kup a drž“."><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Robot — Kvanta"><meta property="og:image" content="https://dv7kjkk6kd-star.github.io/kvanta/og.jpg">
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="icon" type="image/svg+xml" href="../icon.svg"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=tanker@400&f[]=satoshi@500,700,900&f[]=azeret-mono@500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Přeskočit na obsah</a>
+<div id="progress" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div><canvas id="confetti" aria-hidden="true"></canvas>
+<header class="top"><div class="wrap"><div class="bar">
+  <a class="logo" href="../" aria-label="Kvanta, úvod"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c8ff3d"/><path d="M6 22l6-7 5 4 9-11" stroke="#0b1446" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Kvanta</a>
+  <nav id="nav" aria-label="Stránky"><a href="./" aria-current="page">Robot</a><a href="../kopirovani/">Kopírovat</a><a href="../riziko/">Riziko</a><a href="../makro/">Makro</a><a href="../terminal/">Terminál</a></nav>
+  <button class="theme" type="button" aria-label="Přepnout motiv">🌙</button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+</div></div></header>
+
+<main id="main">
+<section class="hero" style="min-height:78vh">
+  <canvas id="shader" class="bg" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="proj" style="--c:var(--lime)"><span class="no">01.</span><div><h1 class="split" data-auto style="font-size:clamp(80px,12vw,180px)">Robot</h1><small style="color:#c9d0ff">BACKTEST · BITCOIN · 400 DNÍ</small></div></div>
+    <p class="lead reveal" style="margin-top:26px">Robot nemá emoce. Kupuje, když pravidlo řekne „kup“, a prodává, když řekne „prodej“. Otázka je jediná: <b style="color:var(--lime)">vydělal by víc, než kdybys jen koupil a držel?</b></p>
+    <div class="cta reveal"><a class="btn primary mag" href="#sim">Nastav robota <span aria-hidden="true">↓</span></a><a class="btn ghost mag" href="#jak">Jak to funguje</a></div>
+  </div>
+</section>
+
+<section class="s-navy" id="jak">
+  <div class="wrap">
+    <p class="caption reveal">Backtest je <b>generálka na historii:</b> pravidlo pustíš na <span class="hl">minulá data</span> a díváš se, co by udělalo.</p>
+    <div class="story">
+      <div class="sticky">
+        <div class="dark" style="background:#070c2a">
+          <div style="display:flex;justify-content:space-between;font:600 13px var(--mono);color:#8e97c9"><span>BTC · denní závěry</span><span id="stepLbl">krok 1 ze 4</span></div>
+          <canvas id="storyC" style="width:100%;height:380px" role="img" aria-label="Graf ceny Bitcoinu s klouzavými průměry, signály a křivkou robota podle kroku"></canvas>
+        </div>
+      </div>
+      <ol class="steps" id="steps">
+        <li class="active"><h3>Data</h3><p>400 denních závěrečných cen Bitcoinu od 25. 10. 2025 do 28. 11. 2026. Skutečná čísla, žádná simulace.</p></li>
+        <li><h3>Signál</h3><p>Dva klouzavé průměry: rychlý (20 dní, limetkový) a pomalý (50 dní, mátový). Když je rychlý nad pomalým, trh roste.</p></li>
+        <li><h3>Obchod</h3><p>Překřížení nahoru = nákup ▲, dolů = prodej ▼. Každý obchod stojí poplatek 0,1 %.</p></li>
+        <li><h3>Výsledek</h3><p>Tlustá limetková čára je hodnota účtu robota. Teď si to nastav sám, níž na stránce.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="s-cream" id="sim">
+  <div class="blob" data-speed=".12" style="width:380px;height:380px;background:var(--lime);right:-100px;top:0"></div>
+  <div class="wrap">
+    <span class="eyebrow track"><i></i>Hračka</span>
+    <h2 class="split" style="margin-bottom:30px">Porazíš trh?</h2>
+    <div class="sim">
+      <div class="panel reveal">
+        <label>Pravidlo</label>
+        <div class="seg" id="mode"><button type="button" data-v="cross" aria-pressed="true">Překřížení průměrů</button><button type="button" data-v="trend" aria-pressed="false">Cena nad průměrem</button></div>
+        <div id="fastRow"><label for="fast">Rychlý průměr · <span class="val" id="fastV">20</span> dní</label><input id="fast" type="range" min="5" max="60" step="1" value="20"></div>
+        <label for="slow">Pomalý průměr · <span class="val" id="slowV">50</span> dní</label><input id="slow" type="range" min="20" max="150" step="1" value="50">
+        <label for="fee">Poplatek za obchod · <span class="val" id="feeV">0,10 %</span></label><input id="fee" type="range" min="0" max="1" step=".05" value=".1">
+        <button class="btn ink mag" type="button" id="best" style="margin-top:22px">✨ Najdi nejlepší nastavení</button>
+        <p class="note" id="bestNote">Zkusí 273 kombinací a vybere tu, která na těchto datech vydělala nejvíc.</p>
+      </div>
+      <div class="dark reveal">
+        <div class="tiles">
+          <div class="tile"><small>Robot</small><b id="tRet">0</b></div>
+          <div class="tile"><small>Kup a drž</small><b id="tBH">0</b></div>
+          <div class="tile"><small>Obchodů · max. propad</small><b><span id="tTr">0</span> · <span id="tDD" class="dn">0</span></b></div>
+        </div>
+        <div class="chart" id="eq"></div>
+        <div class="legend"><span><i style="background:#c8ff3d"></i>Robot</span><span><i style="background:#3a6bff"></i>Kup a drž</span></div>
+        <div style="margin-top:18px"><small style="font:700 11px var(--mono);letter-spacing:.16em;color:#8e97c9">ROBOT PROTI „KUP A DRŽ“</small><div class="big" id="diff">0</div><p class="note" id="verdict" role="status"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s-lime">
+  <div class="wrap" style="display:grid;grid-template-columns:1fr 1.25fr;gap:50px;align-items:center">
+    <div>
+      <span class="eyebrow track"><i></i>Agent v terminálu</span>
+      <h2 class="split">Robot to udělá za tebe.</h2>
+      <p class="lead reveal">V terminálu stačí napsat příkaz. Pixelový agent načte data, spočítá průměry a vypíše výsledek. Klikni na něj a zamává.</p>
+      <button class="btn ink mag" type="button" id="replay" style="margin-top:20px">↻ Přehrát znovu</button>
+    </div>
+    <div class="win reveal"><div class="tb"><i></i><i></i><i></i><span>kvanta — backtest</span></div><div class="body" id="term"></div></div>
+  </div>
+</section>
+
+<section class="s-cream" style="padding-top:90px">
+  <div class="wrap">
+    <a class="next" href="../kopirovani/" data-key="next"><span class="n">DALŠÍ · 02</span><h3>Kopírovat</h3><span class="arr" aria-hidden="true">→</span></a>
+    <div class="pager"><a href="../" data-key="prev">← Úvod</a><span>01 / 05</span><a href="../kopirovani/">Kopírovat →</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><p class="disc">Data: denní závěry BTC/USD 25. 10. 2025 – 28. 11. 2026 (stejná jako v terminálu). Výpočet v prohlížeči: obchod na závěr dne, poplatek z každé změny pozice, bez daní a skluzu. Minulé výsledky nezaručují budoucí. Vzdělávací projekt, ne investiční doporučení.</p></div><div class="wordmark" aria-hidden="true">ROBOT</div></footer>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

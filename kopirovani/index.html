@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kopírovat — Kvanta</title>
+<meta name="description" content="Co kupují a prodávají členové Kongresu a velké fondy ve 13F. A kolik dní za nimi jdeš pozdě.">
+<meta name="theme-color" content="#3a6bff">
+<meta property="og:description" content="Co kupují a prodávají členové Kongresu a velké fondy ve 13F. A kolik dní za nimi jdeš pozdě."><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Kopírovat — Kvanta"><meta property="og:image" content="https://dv7kjkk6kd-star.github.io/kvanta/og.jpg">
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="icon" type="image/svg+xml" href="../icon.svg"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=tanker@400&f[]=satoshi@500,700,900&f[]=azeret-mono@500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Přeskočit na obsah</a>
+<div id="progress" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div><canvas id="confetti" aria-hidden="true"></canvas>
+<header class="top"><div class="wrap"><div class="bar">
+  <a class="logo" href="../" aria-label="Kvanta, úvod"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c8ff3d"/><path d="M6 22l6-7 5 4 9-11" stroke="#0b1446" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Kvanta</a>
+  <nav id="nav" aria-label="Stránky"><a href="../robot/">Robot</a><a href="./" aria-current="page">Kopírovat</a><a href="../riziko/">Riziko</a><a href="../makro/">Makro</a><a href="../terminal/">Terminál</a></nav>
+  <button class="theme" type="button" aria-label="Přepnout motiv">🌙</button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+</div></div></header>
+
+<main id="main">
+<section class="s-blue" style="padding-top:170px">
+  <div class="blob" data-speed=".12" style="width:460px;height:460px;background:var(--lime);right:-160px;top:60px;opacity:.35"></div>
+  <div class="wrap">
+    <div class="proj" style="--c:var(--lime)"><span class="no">02.</span><div><h1 class="split" data-auto style="font-size:clamp(80px,12vw,180px)">Kopírovat</h1><small style="color:#dbe2ff">POLITICI · FONDY · ZPOŽDĚNÍ</small></div></div>
+    <p class="caption reveal" style="color:#a9bcff;margin-top:30px">Politici a velké fondy musí svoje obchody <span class="hl">zveřejnit.</span> <b style="color:#fff">Jenže vždycky až potom.</b></p>
+    <div class="dark reveal" style="margin-top:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+        <b style="font:700 13px var(--mono);letter-spacing:.16em;color:var(--lime)">● RADAR · NOVÁ PODÁNÍ</b>
+        <span style="font:500 13px var(--mono);color:#8e97c9">snímek 26 obchodů k 27. 11. 2026, přehrává se dokola</span>
+      </div>
+      <div class="feed" id="feed" aria-live="off"></div>
+      <div class="meter" id="meter" role="img" aria-label="Poměr nákupů a prodejů"></div>
+      <small id="mLbl" style="font:600 13px var(--mono);color:#b9c1ef"></small>
+    </div>
+  </div>
+</section>
+
+<section class="s-cream">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow track"><i></i>Zpoždění</span><h2 class="split">Vždycky jdeš pozdě.</h2></div>
+      <p class="reveal">Zákon (STOCK Act) dává politikům na zveřejnění obchodu až 45 dní. Tady je, jak dlouho to trvalo u každého obchodu ve snímku.</p>
+    </div>
+    <div class="sim">
+      <div class="dark reveal" style="display:grid;align-content:center;gap:10px">
+        <small style="font:700 11px var(--mono);letter-spacing:.16em;color:#8e97c9">PRŮMĚRNÉ ZPOŽDĚNÍ</small>
+        <div class="big up"><span id="lagAvg">0</span><span style="font-size:.45em"> dní</span></div>
+        <div class="tiles" style="grid-template-columns:1fr 1fr;margin:6px 0 0"><div class="tile"><small>Nejrychleji</small><b id="lagMin" class="ye">–</b></div><div class="tile"><small>Nejpomaleji</small><b id="lagMax" class="dn">–</b></div></div>
+        <p class="note">Za tu dobu se cena může pohnout o desítky procent. Kopíruješ tedy rozhodnutí, ne cenu.</p>
+      </div>
+      <div class="panel reveal">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+          <label for="who" class="sr">Politik</label><select id="who"></select>
+          <div class="seg" id="side"><button type="button" data-v="" aria-pressed="true">Vše</button><button type="button" data-v="B" aria-pressed="false">Nákupy</button><button type="button" data-v="S" aria-pressed="false">Prodeje</button></div>
+          <span id="cnt" style="margin-left:auto;font:600 13px var(--mono);color:var(--mut)" role="status"></span>
+        </div>
+        <div class="tbl"><table><thead><tr><th>Kdo</th><th>Akcie</th><th>Směr</th><th>Obchod</th><th>Zveřejněno</th><th>Zpoždění</th></tr></thead><tbody id="tb"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s-navy">
+  <div class="wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center">
+    <div>
+      <span class="eyebrow track"><i></i>Fondy · 13F za Q3 2026</span>
+      <h2 class="split">Co drží velcí hráči.</h2>
+      <div class="seg reveal" id="fund" style="margin:24px 0 10px"></div>
+      <p class="note" id="fMeta" style="color:#b9c1ef"></p>
+      <div id="bars" class="reveal"></div>
+      <ul id="fCh" class="note" style="color:#b9c1ef;padding-left:18px"></ul>
+    </div>
+    <div style="text-align:center">
+      <canvas id="coins" tabindex="0" style="width:100%;height:520px;cursor:grab" role="img" aria-label="Rotující kostka z mincí. Tažením ji otočíš, dvojklikem nebo Enterem ji rozpadneš."></canvas>
+      <small style="font:500 13px var(--mono);color:#8e97c9">táhni myší · dvojklik = výbuch mincí</small>
+    </div>
+  </div>
+</section>
+
+<section class="s-cream" style="padding-top:90px">
+  <div class="wrap">
+    <a class="next" href="../riziko/" data-key="next"><span class="n">DALŠÍ · 03</span><h3>Riziko</h3><span class="arr" aria-hidden="true">→</span></a>
+    <div class="pager"><a href="../robot/" data-key="prev">← Robot</a><span>02 / 05</span><a href="../riziko/">Riziko →</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><p class="disc">Obchody Kongresu: Benzinga, Dave Manuel, CongressStock (stav 27. 11. 2026). 13F: SEC EDGAR přes heygotrade.com, stockhub.kr, tikr.com (Q3 2026). Částky jsou rozpětí, která politici uvádějí. Vzdělávací projekt, ne investiční doporučení.</p></div><div class="wordmark" aria-hidden="true">KOPIE</div></footer>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
