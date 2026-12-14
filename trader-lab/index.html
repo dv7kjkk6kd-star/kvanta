@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trader lab — laboratoř strategií</title>
+<meta name="description" content="Dashboard laboratoře trader-lab: strategie napříč akciemi, Nasdaqem, dluhopisy, zlatem, komoditami a kryptem, poctivě otestované mimo vzorek.">
+<!-- písma: Fontshare (Clash Display na nadpisy, Satoshi na text) -->
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --bg:#05070c;--bg2:#0a0e17;--ink:#eef1f7;--muted:#8b93a7;--line:#1d2433;--card:#0c111b;
+  --mint:#4dffb0;--cyan:#5fe3ff;--orange:#ff8a4c;--violet:#b98bff;--rose:#ff5c7a;--gold:#ffd166;
+  --head:'Clash Display',system-ui,sans-serif;--body:'Satoshi',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+.num{font-variant-numeric:tabular-nums}
+.pos{color:var(--mint)}.neg{color:var(--rose)}
+
+/* horní lišta */
+.top{position:fixed;inset:0 0 auto;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,7,12,.6);border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font:600 18px var(--head);text-decoration:none}
+.logo svg{width:24px;height:24px}
+.top nav{display:flex;gap:22px;margin-left:auto}
+.top nav a{text-decoration:none;color:var(--muted);font-size:15px;transition:color .2s}
+.top nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font:500 15px var(--body);text-decoration:none;border:1px solid transparent;transition:transform .2s,background .2s,border-color .2s;cursor:pointer}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--ink);color:#05070c}
+.btn.ghost{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
+.top .btn{padding:8px 16px;font-size:14px}
+
+/* hero: supahero / Better Stack */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;padding:120px 0 40px}
+#plasma{position:absolute;inset:0;width:100%;height:100%;z-index:0;background:radial-gradient(60% 50% at 50% 45%,#0d4a3a 0%,#081a1d 55%,var(--bg) 100%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(70% 55% at 50% 45%,rgba(5,7,12,.1),rgba(5,7,12,.78) 80%),linear-gradient(transparent 70%,var(--bg))}
+.hero .wrap{position:relative;z-index:2}
+.hero h1{font-size:clamp(50px,10.5vw,132px);margin:22px 0;text-shadow:0 0 44px rgba(77,255,176,.35)}
+.hero h1 .dot{color:var(--mint);text-shadow:0 0 30px var(--mint)}
+.lead{max-width:640px;margin:0 auto;color:#c3c9d6;font-size:clamp(17px,2vw,20px)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.verdict{display:inline-flex;gap:10px;align-items:center;margin-top:26px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,209,102,.4);background:rgba(255,209,102,.07);color:var(--gold);font-size:14.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(44px,8vh,90px);border-top:1px solid rgba(255,255,255,.08)}
+.stat{padding:22px 12px 0;text-align:left;border-left:1px solid rgba(255,255,255,.08)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font:600 clamp(26px,3.4vw,40px)/1.1 var(--head);white-space:nowrap}
+.stat span{display:block;color:var(--muted);font-size:14px;line-height:1.45;margin-top:6px}
+
+/* kawai: blur-in, slide-up */
+.split .w{display:inline-block;white-space:nowrap}
+.split .c{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(.25em) scale(1.08)}
+.split.go .c{animation:blurIn .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*30ms)}
+@keyframes blurIn{to{opacity:1;filter:blur(0);transform:none}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+section{padding:clamp(80px,11vw,130px) 0}
+.head{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:end;margin-bottom:40px}
+.head h2{font-size:clamp(36px,5.4vw,62px);margin-top:14px}
+.head p{color:var(--muted);max-width:480px}
+
+/* panely a grafy */
+.panel{position:relative;border-radius:24px;background:var(--card);border:1px solid var(--line);padding:clamp(16px,2.4vw,26px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#0f1522;font-size:14px;cursor:pointer;transition:border-color .2s,opacity .2s}
+.chip i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.chip[aria-pressed=false]{opacity:.45}
+.chip[aria-pressed=false] i{background:transparent;border:1.5px solid var(--c)}
+.chip:hover{border-color:rgba(255,255,255,.3)}
+.chips .sep{flex:1}
+.chart{position:relative;width:100%}
+.chart canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#eqbox{height:clamp(300px,46vw,440px)}
+#ddbox{height:150px;margin-top:10px}
+.tip{position:absolute;pointer-events:none;z-index:3;min-width:190px;padding:10px 12px;border-radius:12px;background:rgba(10,14,23,.94);border:1px solid #2a3346;font-size:13.5px;line-height:1.5;opacity:0;transition:opacity .15s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.tip b{font:600 13px var(--body);color:var(--muted);display:block;margin-bottom:2px}
+.tip div{display:flex;justify-content:space-between;gap:16px}
+.tip div span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.note{color:var(--muted);font-size:14px;margin-top:12px}
+
+/* 21st: bento se spotlightem */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.card{--x:50%;--y:50%;--glow:77,255,176;position:relative;grid-column:span 3;padding:24px;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;isolation:isolate;display:flex;flex-direction:column;gap:6px}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .3s;background:radial-gradient(380px circle at var(--x) var(--y),rgba(var(--glow),.14),transparent 60%)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--x) var(--y),rgba(var(--glow),.85),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.card:hover::before,.card:hover::after{opacity:1}
+.card.bad{--glow:255,92,122}
+.card.wide{grid-column:span 4}.card.third{grid-column:span 2}.card.full{grid-column:span 6}
+.card h3{font-size:20px}
+.card p,.card small{color:var(--muted);font-size:15px}
+.card .big{font:600 clamp(34px,4.6vw,52px)/1 var(--head);margin:8px 0 2px}
+.pill{align-self:flex-start;font:600 12px var(--body);letter-spacing:.04em;padding:4px 11px;border-radius:999px;border:1px solid}
+.pill.ok{color:var(--mint);border-color:rgba(77,255,176,.4);background:rgba(77,255,176,.06)}
+.pill.no{color:var(--rose);border-color:rgba(255,92,122,.45);background:rgba(255,92,122,.07)}
+
+/* roky */
+.terrain{height:clamp(260px,38vw,380px);border-radius:24px;background:radial-gradient(80% 90% at 50% 100%,#0c2a24,var(--bg2) 70%);border:1px solid var(--line);overflow:hidden;margin-bottom:16px;position:relative}
+.terrain canvas{display:block;width:100%;height:100%}
+.terrain .tag{position:absolute;left:18px;bottom:14px;font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto;border-radius:18px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 8px;text-align:center;white-space:nowrap}
+thead th{color:var(--muted);font-weight:500;background:#0b101a;position:sticky;top:0}
+tbody th{text-align:left;font-weight:600;background:#0b101a;position:sticky;left:0;z-index:1}
+td{font-variant-numeric:tabular-nums;border-left:1px solid rgba(255,255,255,.03)}
+th.h{color:var(--gold)}
+
+/* procenta + kalkulačka */
+.calc{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin-bottom:18px}
+.calc label{font:600 16px var(--head)}
+.amtbox{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:#0f1522}
+.amtbox input{all:unset;width:110px;text-align:right;font:600 20px var(--head);font-variant-numeric:tabular-nums}
+.amtbox:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+#score td,#score th{text-align:right;padding:11px 9px;white-space:nowrap}
+#score thead th{font-size:12.5px}
+#score td:first-child,#score th:first-child{text-align:left}
+#score tbody tr{border-top:1px solid var(--line)}
+#score tbody tr.champ{background:rgba(255,79,216,.06)}
+#score .tot{font:600 20px var(--head)}
+#score .meter{display:block;height:5px;border-radius:3px;margin-top:6px;margin-left:auto;background:var(--c);opacity:.8}
+#score .end{font:600 17px var(--head);color:var(--ink)}
+#score small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.tag2{display:inline-block;margin-left:6px;font:600 11px var(--body);padding:2px 8px;border-radius:999px;border:1px solid rgba(255,79,216,.5);color:#ff8fe6;vertical-align:2px}
+
+/* holdout pruhy */
+.bars{display:grid;gap:14px;margin-top:8px}
+.bar{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:26px;border-radius:8px;background:#0f1522}
+.bar .tr span{position:absolute;top:0;bottom:0;border-radius:6px}
+.bar .tr em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-size:12.5px;padding:0 6px;white-space:nowrap}
+.zero{position:absolute;top:-4px;bottom:-4px;width:1px;background:#3a4458}
+
+/* prop */
+.prop{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:center}
+.range{width:100%;accent-color:var(--mint)}
+.stack{display:flex;height:54px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stack div{display:grid;place-items:center;font:600 14px var(--body);color:#05070c;transition:flex-grow .5s cubic-bezier(.2,.7,.2,1);min-width:0;overflow:hidden;white-space:nowrap}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+
+/* signál */
+.sig{display:grid;grid-template-columns:300px 1fr;gap:30px;align-items:center}
+.donut{position:relative;aspect-ratio:1}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{transition:stroke-width .2s,opacity .2s;cursor:pointer}
+.donut .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.donut .mid b{font:600 28px var(--head)}
+.donut .mid span{color:var(--muted);font-size:13px}
+.pos-list{list-style:none;padding:0;display:grid;gap:6px}
+.pos-list li{display:grid;grid-template-columns:14px 80px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:14.5px}
+.pos-list li.on,.pos-list li:hover{background:#111827;border-color:var(--line)}
+.pos-list i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.pos-list small{color:var(--muted)}
+
+/* debata */
+.line{position:relative}
+.line::before{content:"";position:absolute;left:120px;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--mint),var(--violet) 60%,rgba(185,139,255,.15))}
+.ev{display:grid;grid-template-columns:120px 1fr;gap:34px;padding:18px 0}
+.ev .y{font:600 18px var(--head);text-align:right;padding-right:22px;position:relative}
+.ev .y small{display:block;font:400 13px var(--body);color:var(--muted)}
+.ev .y::after{content:"";position:absolute;right:-5px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint)}
+.ev p{color:#c3c9d6;font-size:15.5px;max-width:760px}
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:34px}
+.role{padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.role b{font:600 16px var(--head);display:block;margin-bottom:4px}
+.role span{color:var(--muted);font-size:14px}
+
+footer{padding:60px 0 70px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer ol{padding-left:18px;margin:12px 0 26px;columns:2;column-gap:40px}
+footer li{margin-bottom:6px;break-inside:avoid}
+footer a{color:#b9c0cf}
+.err{padding:30px;text-align:center;color:var(--rose)}
+
+@media (max-width:860px){
+  .top nav{display:none}.top .btn{margin-left:auto}
+  .stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat{padding-bottom:20px}
+  .head,.prop,.sig{grid-template-columns:1fr}
+  .calc{grid-template-columns:1fr auto}.calc .range{grid-column:1/-1;order:3}
+  .sig .donut{max-width:280px;margin:0 auto}
+  .bento{grid-template-columns:1fr}.card,.card.wide,.card.third,.card.full{grid-column:auto}
+  .roles{grid-template-columns:1fr 1fr}
+  .line::before{left:74px}.ev{grid-template-columns:74px 1fr;gap:22px}.ev .y{font-size:15px;padding-right:14px}
+  footer ol{columns:1}
+}
+@media (max-width:420px){.roles{grid-template-columns:1fr}.pos-list li{grid-template-columns:14px 64px 1fr auto}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .split .c,.reveal{opacity:1;filter:none;transform:none;animation:none!important;transition:none}
+  .stack div{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Trader lab, začátek stránky">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18l5-6 4 3 6-9 3 3" stroke="#4dffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="2.2" fill="#ff8a4c"/></svg>
+      Trader lab
+    </a>
+    <nav aria-label="Sekce">
+      <a href="boti.html" style="color:#b98bff">Boti z videa ✦</a><a href="#procenta">Procenta</a><a href="#krivky">Křivky</a><a href="#roky">Roky</a><a href="#verdikt">Verdikt</a><a href="#prop">Prop výzva</a><a href="#signal">Signál</a><a href="#debata">Debata</a>
+    </nav>
+    <a class="btn primary" href="#verdikt">Verdikt</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="h1">
+  <canvas id="plasma" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Laboratoř strategií · akcie, Nasdaq, dluhopisy, zlato, komodity, krypto</span>
+    <h1 id="h1" class="split" data-auto>Strategie pod lupou<span class="dot">.</span></h1>
+    <p class="lead reveal">Tři rizikové profily a tři základní strategie, jedenáct trhů, osmnáct let testů, kde se parametry vybírají jen z minulosti, a dva roky zamčených dat na závěrečnou zkoušku. Co vidíš, je poctivý výsledek, ne reklama.</p>
+    <div class="cta reveal">
+      <a class="btn primary" href="#krivky">Ukaž křivky <span aria-hidden="true">→</span></a>
+      <a class="btn ghost" href="#signal">Co teď držet (papírově)</a>
+      <a class="btn ghost" href="boti.html" style="border-color:rgba(185,139,255,.5)">Boti z videa ✦</a>
+    </div>
+    <div class="verdict reveal" id="verdict"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<section id="procenta">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Výsledky v procentech</span><h2 class="split">Procenta rozhodují.</h2></div>
+      <p class="reveal">Částka je jen násobek procent. Zadej, kolik bys vložil, a uvidíš, co by z toho každá strategie udělala od roku 2007 do dneška, i jak hluboko by cestou spadla.</p>
+    </div>
+    <div class="panel reveal">
+      <div class="calc">
+        <label for="amt">Vklad</label>
+        <input type="range" class="range" id="amtr" min="1000" max="100000" step="1000" value="10000" aria-label="Vklad v eurech">
+        <div class="amtbox"><input type="number" id="amt" min="100" step="500" value="10000" inputmode="numeric"><span>€</span></div>
+      </div>
+      <div class="scroll"><table id="score"></table></div>
+      <p class="note" id="scorenote"></p>
+    </div>
+  </div>
+</section>
+
+<section id="krivky">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Vývoj kapitálu</span><h2 class="split">Jak rostly peníze.</h2></div>
+      <p class="reveal">Každý bod je mimo vzorek: parametry vybrané jen z dat do 1. ledna daného roku. Zlatě vyznačená část jsou zamčená data, na kterých se nic neladilo. Najeď myší na graf.</p>
+    </div>
+    <div class="panel reveal">
+      <div class="chips" id="chips"></div>
+      <div class="chart" id="eqbox"><canvas id="eq" role="img" aria-label="Graf vývoje 10 000 eur ve čtyřech strategiích a v indexu S&P 500 od roku 2007"></canvas><div class="tip" id="tip"></div></div>
+      <div class="chart" id="ddbox"><canvas id="dd" role="img" aria-label="Graf propadů od posledního maxima"></canvas></div>
+      <p class="note">Dole propad od posledního vrcholu (drawdown). Data: Yahoo Finance, denní upravené závěry, poplatky započtené, hotovost ve státovkách USA (BIL).</p>
+    </div>
+  </div>
+</section>
+
+<section id="roky" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Rok po roku</span><h2 class="split">Krajina výnosů.</h2></div>
+      <p class="reveal">Každý hřeben je jedna strategie, každý vrchol jeden rok. Nad rovinou zisk, pod ní ztráta. Přesná čísla jsou v tabulce pod krajinou.</p>
+    </div>
+    <div class="terrain reveal"><canvas id="terrain" role="img" aria-label="Drátěná 3D krajina ročních výnosů strategií"></canvas><span class="tag" id="ttag"></span></div>
+    <div class="scroll reveal"><table id="years"></table></div>
+  </div>
+</section>
+
+<section id="verdikt" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Skeptik a rozhodčí</span><h2 class="split">Brány, které nejdou ošálit.</h2></div>
+      <p class="reveal" id="gatelead"></p>
+    </div>
+    <div class="bento" id="gates"></div>
+    <div class="bento" style="margin-top:14px">
+      <article class="card full reveal" id="holdcard">
+        <span class="pill" id="holdpill"></span>
+        <h3>Walk-forward proti zamčeným datům</h3>
+        <p id="holdtext"></p>
+        <div class="bars" id="holdbars"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="prop" style="padding-top:0">
+  <div class="wrap prop">
+    <div>
+      <span class="eyebrow"><i></i>Fundovaný účet</span>
+      <h2 class="split" style="font-size:clamp(36px,5vw,58px);margin:14px 0 16px">Prop výzva nanečisto.</h2>
+      <p class="reveal" style="color:var(--muted)" id="proprules"></p>
+    </div>
+    <div class="panel reveal">
+      <label for="mult" style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px"><span>Riziko (násobek)</span><b class="num" id="multv"></b></label>
+      <input type="range" class="range" id="mult" min="0" max="3" step="1" value="0">
+      <div class="stack" id="stack" style="margin-top:20px" aria-live="polite"></div>
+      <div class="legend"><span style="--c:var(--mint)">splněno</span><span style="--c:var(--rose)">porušení limitu</span><span style="--c:#56607a">nestihlo včas</span></div>
+      <p class="note" id="propnote"></p>
+    </div>
+  </div>
+</section>
+
+<section id="signal" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Papírový deník</span><h2 class="split">Co šampion drží teď.</h2></div>
+      <p class="reveal" id="siglead"></p>
+    </div>
+    <div class="panel reveal sig">
+      <div class="donut"><svg viewBox="0 0 42 42" id="donut" role="img" aria-label="Rozložení kapitálu podle aktuálního signálu"></svg><div class="mid"><b class="num" id="dmid"></b><span id="dsub"></span></div></div>
+      <ul class="pos-list" id="poslist"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="debata" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Debata</span><h2 class="split">Čtyři hlasy, jeden verdikt.</h2></div>
+      <p class="reveal">Po každém kole evoluce argumentují čtyři role. Každá musí citovat čísla. Rozhodčí smí verdikt jen zpřísnit.</p>
+    </div>
+    <div class="roles">
+      <div class="role reveal"><b style="color:var(--cyan)">Navrhovatel</b><span>Co strategie umí a jednu změnu na další kolo.</span></div>
+      <div class="role reveal"><b style="color:var(--rose)">Skeptik</b><span>Přeučení, špatná období, závislost na jednom trhu.</span></div>
+      <div class="role reveal"><b style="color:var(--orange)">Risk manažer</b><span>Propad v eurech, nejhorší měsíc, prop pravidla.</span></div>
+      <div class="role reveal"><b style="color:var(--mint)">Rozhodčí</b><span>Verdikt podle bran. Nikdy mírnější.</span></div>
+    </div>
+    <div class="line" id="debate"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b style="color:var(--ink)">Zdroje a metody</b>
+    <ol>
+      <li><a href="https://finance.yahoo.com">Yahoo Finance</a>: denní upravené závěry ETF (SPY, QQQ, IWM, EFA, EEM, TLT, IEF, GLD, DBC, BIL) a BTC, ETH; neoficiální a zpožděná data</li>
+      <li>Walk-forward: parametry vybrané každý 1. leden jen z minulých dat, platí další rok</li>
+      <li>Deflated Sharpe: Bailey a López de Prado (2014), započítává každou vyzkoušenou variantu</li>
+      <li>Prop výzva: simulace s typickými pravidly (cíl, denní a celková ztráta), ne pravidla konkrétní firmy</li>
+      <li>Výpočty: skill trader-lab (Python, standardní knihovna); <span id="gen"></span></li>
+    </ol>
+    <p>Vzdělávací nástroj, ne finanční poradenství a ne nabídka. Minulé výnosy nezaručují budoucí. Nic na této stránce není doporučení koupit nebo prodat. Laboratoř nikdy nezadává příkazy; o skutečných penězích rozhoduje jen majitel účtu.</p>
+  </div>
+</footer>
+
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nb = s => s.replace(/ /g, ' ');
+const fmt = (n, d = 0) => nb(n.toLocaleString('cs-CZ', {minimumFractionDigits: d, maximumFractionDigits: d}));
+const pct = (x, d = 1, sign = false) => (sign && x > 0 ? '+' : '') + fmt(x * 100, d) + ' %';
+const eur = x => fmt(Math.round(x)) + ' €';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const COL = {dynamicky: '#ff4fd8', vyvazeny: '#7aa2ff', blend: '#4dffb0', trend: '#5fe3ff', dual: '#ff8a4c', riskparity: '#b98bff', SPY: '#c9cfdb', QQQ: '#c6f45b'};
+const NAME = {dynamicky: 'Dynamický', vyvazeny: 'Vyvážený', blend: 'Konzervativní mix', trend: 'Trend', dual: 'Duální momentum', riskparity: 'Riziková parita', SPY: 'S&P 500 (SPY)', QQQ: 'Nasdaq 100 (QQQ)'};
+const REF = n => n === 'SPY' || n === 'QQQ';
+const czDate = d => { const [y, m, dd] = d.split('-'); return `${+dd}. ${+m}. ${y}`; };
+
+/* pomocník: canvas s DPR, běží jen když je vidět */
+function loop(canvas, draw, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, vis = false, raf = 0;
+  const fit = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    draw(ctx, w, h, performance.now());
+  };
+  const frame = t => { draw(ctx, w, h, t); if (vis && opts.animate && !RM) raf = requestAnimationFrame(frame); };
+  new ResizeObserver(fit).observe(canvas);
+  new IntersectionObserver(([e]) => {
+    vis = e.isIntersecting; cancelAnimationFrame(raf);
+    if (vis) { opts.onShow && opts.onShow(); raf = requestAnimationFrame(frame); }
+  }).observe(canvas);
+  return {redraw: () => draw(ctx, w, h, performance.now())};
+}
+
+/* ---------- 21st: shader v hero (zelené / tyrkysové plazma) ---------- */
+(function plasma() {
+  const c = document.getElementById('plasma');
+  const gl = c.getContext('webgl', {antialias: false, alpha: false});
+  if (!gl) return;
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;
+  void main(){vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;vec2 p=uv*3.;
+  for(int i=1;i<7;i++){float f=float(i);
+    p+=vec2(.6/f*sin(f*p.y+t*.22+.3*f)+m.x*.25,.5/f*cos(f*p.x+t*.18+.5*f)+m.y*.25);}
+  float v=.5+.5*sin(p.x+p.y);
+  vec3 c=mix(vec3(.01,.03,.04),vec3(.1,.75,.55),smoothstep(.25,1.,v));
+  c=mix(c,vec3(.45,.35,1.),smoothstep(.55,.8,v)*.35);
+  c=mix(c,vec3(.4,.95,1.),smoothstep(.85,1.,v)*.6);
+  c*=smoothstep(1.4,.15,length(uv*vec2(.75,1.15)));
+  gl_FragColor=vec4(c*.75,1.);}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p');
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't'), uM = gl.getUniformLocation(pr, 'm');
+  const mouse = {x: 0, y: 0, tx: 0, ty: 0};
+  addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = .5 - e.clientY / innerHeight; });
+  let vis = true;
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !RM) requestAnimationFrame(f); }).observe(c);
+  const fit = () => { const s = .6; c.width = c.clientWidth * s; c.height = c.clientHeight * s; gl.viewport(0, 0, c.width, c.height); };
+  new ResizeObserver(() => { fit(); f(performance.now()); }).observe(c);
+  function f(now) {
+    mouse.x += (mouse.tx - mouse.x) * .04; mouse.y += (mouse.ty - mouse.y) * .04;
+    gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, RM ? 8 : now / 1000); gl.uniform2f(uM, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (vis && !RM) requestAnimationFrame(f);
+  }
+  fit(); requestAnimationFrame(f);
+})();
+
+/* ---------- kawai: blur-in po písmenkách ---------- */
+document.querySelectorAll('.split').forEach(el => {
+  el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+  let i = 0;
+  const wrap = node => {
+    [...node.childNodes].forEach(ch => {
+      if (ch.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        ch.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(part.includes(' ') ? ' ' : ' '); return; }
+          const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+          [...part].forEach(c => { const s = document.createElement('span'); s.className = 'c'; s.style.setProperty('--i', i++); s.textContent = c; w.append(s); });
+          frag.append(w);
+        });
+        ch.replaceWith(frag);
+      } else wrap(ch);
+    });
+  };
+  wrap(el);
+});
+document.querySelector('[data-auto]').classList.add('go');
+
+/* ---------- kawai: shuffle čísel ---------- */
+const GLYPHS = '0123456789#%@&*+=<>/';
+function shuffle(el) {
+  const final = el.dataset.final ?? (el.dataset.final = el.textContent);
+  if (RM) return;
+  const start = performance.now(), dur = 1100;
+  const tick = now => {
+    const p = Math.min(1, (now - start) / dur), keep = Math.floor(p * final.length);
+    el.textContent = [...final].map((c, k) => k < keep || /[\s.,%€+−-]/.test(c) ? c : GLYPHS[Math.random() * GLYPHS.length | 0]).join('');
+    if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
+  };
+  requestAnimationFrame(tick);
+}
+function observeReveals() {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const t = e.target;
+    t.classList.add('in', 'go');
+    t.querySelectorAll('[data-shuffle]').forEach(shuffle);
+    if (t.matches('[data-shuffle]')) shuffle(t);
+    io.unobserve(t);
+  }), {threshold: .12});
+  document.querySelectorAll('.reveal:not(.in),.split:not(.go),[data-shuffle]').forEach(el => io.observe(el));
+}
+function spotlight() {
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--x', e.clientX - r.left + 'px');
+    c.style.setProperty('--y', e.clientY - r.top + 'px');
+  }));
+}
+
+/* ---------- data ---------- */
+fetch('data.json', {cache: 'no-store'}).then(r => r.json()).then(render).catch(err => {
+  document.getElementById('stats').innerHTML = `<p class="err">Data se nenačetla (${esc(err.message)}). Stránka potřebuje soubor data.json vedle sebe.</p>`;
+  observeReveals();
+});
+
+function render(D) {
+  const champ = D.champion, S = D.strategies, B = D.bench, C = D.strategies[champ];
+  const order = ['dynamicky', 'vyvazeny', 'blend', 'trend', 'riskparity', 'dual'].filter(n => S[n]);
+  const refs = Object.keys(D.refs || {SPY: B});
+  const any = n => REF(n) ? D.refs[n] : S[n];
+  const holdOk = D.final ? D.final.matches : null;
+  const y0 = C.full.from.slice(0, 4);
+
+  /* hero */
+  document.getElementById('verdict').innerHTML = holdOk === false
+    ? `⚠ Šampion „${NAME[champ]}“ prošel 18 lety testů, ale ne posledními 2 roky. Zatím jen papírově.`
+    : holdOk ? '✓ Šampion prošel i zamčenými daty. Další krok: papírový deník.' : 'Zamčená data zatím neotevřená.';
+  const stats = [
+    {v: pct(C.full.total, 0, true), t: `celkem od ${y0} do dneška, šampion „${NAME[champ]}“ (S&P 500: ${pct(B.full.total, 0, true)})`},
+    {v: pct(C.full.cagr, 1, true), t: `ročně v průměru (S&P 500: ${pct(B.full.cagr, 1, true)})`},
+    {v: '−' + pct(C.full.max_dd, 0), t: `největší propad (S&P 500: −${pct(B.full.max_dd, 0)})`},
+    {v: pct(C.holdout.cagr, 1, true), t: `ročně za poslední 2 roky, zamčená data (S&P 500: ${pct(B.holdout.cagr, 1, true)})`}
+  ];
+  document.getElementById('stats').innerHTML = stats.map(s =>
+    `<div class="stat reveal"><b class="num" data-shuffle>${s.v}</b><span>${s.t}</span></div>`).join('');
+
+  /* ---------- procenta + kalkulačka ---------- */
+  const rank = [...order, ...refs].sort((p, q) => any(q).full.total - any(p).full.total);
+  const maxTot = Math.max(...rank.map(n => any(n).full.total));
+  const amtR = document.getElementById('amtr'), amtI = document.getElementById('amt');
+  function score() {
+    const a = Math.max(0, +amtI.value || 0);
+    document.getElementById('score').innerHTML =
+      `<caption style="position:absolute;left:-9999px">Celkové a roční výnosy strategií od ${y0}</caption><thead><tr><th>Strategie</th><th>Celkem od ${y0}</th><th>Ročně</th><th>Největší propad</th><th>Ziskové měsíce</th><th>Posl. 2 roky</th><th>Z ${eur(a)} by bylo</th></tr></thead><tbody>` +
+      rank.map(n => {
+        const f = any(n).full, h = any(n).holdout;
+        return `<tr class="${n === champ ? 'champ' : ''}"><td><b style="color:${COL[n]}">${NAME[n] || n}</b>${n === champ ? '<span class="tag2">šampion</span>' : ''}${REF(n) ? '<small>jen držet index</small>' : ''}</td>
+          <td><span class="tot num ${f.total >= 0 ? 'pos' : 'neg'}">${pct(f.total, 0, true)}</span><span class="meter" style="--c:${COL[n]};width:${Math.max(2, f.total / maxTot * 100)}%"></span></td>
+          <td class="num">${pct(f.cagr, 1, true)}</td>
+          <td class="num neg">−${pct(f.max_dd, 0)}<small>≈ −${eur(a * f.max_dd)}*</small></td>
+          <td class="num">${pct(f.pos_months, 0)}</td>
+          <td class="num ${h.total >= 0 ? 'pos' : 'neg'}">${pct(h.total, 1, true)}</td>
+          <td><span class="end num">${eur(a * (1 + f.total))}</span><small>zisk ${eur(a * f.total)}</small></td></tr>`;
+      }).join('') + '</tbody>';
+    const c = any(champ).full, s = B.full;
+    document.getElementById('scorenote').textContent = `Šampion „${NAME[champ]}“: z ${eur(a)} by bylo ${eur(a * (1 + c.total))} (${pct(c.total, 0, true)}), S&P 500 ${eur(a * (1 + s.total))} (${pct(s.total, 0, true)}). Nasdaq 100 vydělal víc, ale za cenu propadu −${pct(D.refs.QQQ ? D.refs.QQQ.full.max_dd : 0, 0)}. * Propad v eurech přibližně, počítaný z vkladu; skutečná částka závisí na tom, kdy propad přišel. Strategie mimo vzorek, poplatky započtené, bez daní. Minulost nezaručuje budoucnost.`;
+  }
+  amtR.addEventListener('input', () => { amtI.value = amtR.value; score(); });
+  amtI.addEventListener('input', () => { amtR.value = Math.min(100000, Math.max(1000, +amtI.value || 0)); score(); });
+  score();
+
+  /* ---------- graf kapitálu ---------- */
+  const names = [...order, ...refs];
+  const SHOWN = ['dynamicky', 'vyvazeny', 'blend', 'SPY', 'QQQ'];
+  const on = Object.fromEntries(names.map(n => [n, SHOWN.includes(n)]));
+  let logScale = false, pctMode = true;
+  const chips = document.getElementById('chips');
+  chips.innerHTML = names.map(n => `<button type="button" class="chip" style="--c:${COL[n] || '#fff'}" data-n="${n}" aria-pressed="${on[n]}"><i></i>${NAME[n] || n}${n === champ ? ' · šampion' : ''}</button>`).join('')
+    + '<span class="sep"></span><button type="button" class="chip" style="--c:#fff" id="pctbtn" aria-pressed="true"><i></i>V procentech</button>'
+    + '<button type="button" class="chip" style="--c:#fff" id="logbtn" aria-pressed="false"><i></i>Logaritmická osa</button>';
+  const dates = D.curve_dates, N = dates.length;
+  const hIdx = dates.findIndex(d => d >= D.holdout_from);
+  const cap = D.capital;
+  let hover = -1, progress = RM ? 1 : 0, anim0 = 0;
+  const pad = {l: 74, r: 14, t: 14, b: 26};
+  const xAt = (i, w) => pad.l + i / (N - 1) * (w - pad.l - pad.r);
+  function eqRange() {
+    let lo = Infinity, hi = -Infinity;
+    names.filter(n => on[n]).forEach(n => D.curves[n].equity.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); }));
+    return [lo, hi];
+  }
+  function drawEq(ctx, w, h, t) {
+    if (anim0 && progress < 1) progress = Math.min(1, (t - anim0) / 1600);
+    ctx.clearRect(0, 0, w, h);
+    const [lo, hi] = eqRange();
+    const f = logScale ? Math.log : (x => x);
+    const a = f(lo * .97), b = f(hi * 1.03);
+    const yAt = v => pad.t + (1 - (f(v) - a) / (b - a)) * (h - pad.t - pad.b);
+    // holdout pás
+    if (hIdx > 0) {
+      ctx.fillStyle = 'rgba(255,209,102,.07)'; ctx.fillRect(xAt(hIdx, w), pad.t, w - pad.r - xAt(hIdx, w), h - pad.t - pad.b);
+      ctx.fillStyle = 'rgba(255,209,102,.8)'; ctx.font = '500 12px Satoshi, system-ui'; ctx.textAlign = 'right';
+      ctx.fillText('zamčená data', w - pad.r - 6, pad.t + 14);
+    }
+    // osa Y
+    ctx.font = '12px Satoshi, system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    // hezké hodnoty osy (celkový výnos v % nebo hodnota v €): krok 1-2-5 × 10^n
+    const toU = v => pctMode ? (v - 1) * 100 : v * cap, fromU = u => pctMode ? u / 100 + 1 : u / cap;
+    const lab = u => pctMode ? (Math.abs(u) < 1e-9 ? '0 %' : (u > 0 ? '+' : '') + fmt(u) + ' %') : fmt(u / 1000) + ' tis. €';
+    const tv = [];
+    if (logScale) {
+      for (let p = .1; p <= hi * 1.03; p *= 10) for (const m of [1, 2, 5]) if (p * m >= lo * .97 && p * m <= hi * 1.03) tv.push(toU(p * m));
+    } else {
+      const loU = toU(lo * .97), hiU = toU(hi * 1.03), raw = (hiU - loU) / 5, mag = 10 ** Math.floor(Math.log10(raw));
+      const st = [1, 2, 5, 10].map(m => m * mag).find(s => s >= raw);
+      for (let u = Math.ceil(loU / st) * st; u <= hiU; u += st) tv.push(u);
+    }
+    tv.forEach(u => {
+      const y = yAt(fromU(u));
+      ctx.strokeStyle = Math.abs(u - toU(1)) < 1e-9 ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.05)';
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6f7891'; ctx.fillText(lab(u), pad.l - 8, y);
+    });
+    // osa X: roky
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    let lastY = '';
+    const step = w < 560 ? 4 : 2;
+    dates.forEach((d, i) => {
+      const y = d.slice(0, 4);
+      if (y !== lastY) { lastY = y; if (+y % step === 0) { ctx.fillStyle = '#6f7891'; ctx.fillText(y, xAt(i, w), h - pad.b + 8); } }
+    });
+    // křivky
+    const upto = Math.max(1, Math.floor(progress * (N - 1)));
+    [...names].reverse().filter(n => on[n]).forEach(n => {
+      const e = D.curves[n].equity;
+      ctx.beginPath();
+      for (let i = 0; i <= upto; i++) { const x = xAt(i, w), y = yAt(e[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.lineWidth = n === champ ? 2.6 : 1.6; ctx.strokeStyle = COL[n] || '#fff';
+      ctx.setLineDash(REF(n) ? [5, 4] : []); ctx.shadowColor = COL[n]; ctx.shadowBlur = n === champ ? 12 : 0;
+      ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0;
+    });
+    // hover
+    if (hover >= 0) {
+      const x = xAt(hover, w);
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+      names.filter(n => on[n]).forEach(n => { ctx.fillStyle = COL[n]; ctx.beginPath(); ctx.arc(x, yAt(D.curves[n].equity[hover]), 4, 0, 7); ctx.fill(); });
+    }
+    if (progress < 1 && anim0) requestAnimationFrame(tt => { eq.redraw(); dd.redraw(); });
+  }
+  function drawDd(ctx, w, h) {
+    ctx.clearRect(0, 0, w, h);
+    let lo = 0;
+    names.filter(n => on[n]).forEach(n => D.curves[n].dd.forEach(v => lo = Math.min(lo, v)));
+    const yAt = v => 8 + (v / lo) * (h - 22);
+    ctx.font = '12px Satoshi, system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#6f7891';
+    ctx.fillText('0 %', pad.l - 8, yAt(0)); ctx.fillText(pct(lo, 0), pad.l - 8, yAt(lo));
+    if (hIdx > 0) { ctx.fillStyle = 'rgba(255,209,102,.07)'; ctx.fillRect(xAt(hIdx, w), 8, w - pad.r - xAt(hIdx, w), h - 22); }
+    const upto = Math.max(1, Math.floor(progress * (N - 1)));
+    [...names].reverse().filter(n => on[n]).forEach(n => {
+      const e = D.curves[n].dd;
+      ctx.beginPath(); ctx.moveTo(xAt(0, w), yAt(0));
+      for (let i = 0; i <= upto; i++) ctx.lineTo(xAt(i, w), yAt(e[i]));
+      ctx.lineTo(xAt(upto, w), yAt(0)); ctx.closePath();
+      ctx.fillStyle = (COL[n] || '#fff') + (n === champ ? '40' : '18'); ctx.fill();
+      ctx.strokeStyle = COL[n]; ctx.lineWidth = n === champ ? 1.6 : 1; ctx.stroke();
+    });
+    if (hover >= 0) { const x = xAt(hover, w); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(x, 8); ctx.lineTo(x, h - 14); ctx.stroke(); }
+  }
+  const eq = loop(document.getElementById('eq'), drawEq, {onShow: () => { if (!anim0 && !RM) anim0 = performance.now(); }});
+  const dd = loop(document.getElementById('dd'), drawDd);
+  const tip = document.getElementById('tip'), box = document.getElementById('eqbox');
+  function onMove(e) {
+    const r = box.getBoundingClientRect(), x = e.clientX - r.left;
+    hover = Math.max(0, Math.min(N - 1, Math.round((x - pad.l) / (r.width - pad.l - pad.r) * (N - 1))));
+    const rows = names.filter(n => on[n]).map(n => [n, D.curves[n].equity[hover] * cap, D.curves[n].dd[hover]]).sort((p, q) => q[1] - p[1]);
+    tip.innerHTML = `<b>${czDate(dates[hover])}${hover >= hIdx ? ' · zamčená data' : ''}</b>` + rows.map(([n, v, d]) =>
+      `<div style="--c:${COL[n]}"><span>${NAME[n] || n}</span><span class="num"><b style="display:inline;color:var(--ink);margin:0">${pct(v / cap - 1, 0, true)}</b> · ${eur(v)} <small style="color:#6f7891">${d > -.005 ? 'na maximu' : pct(d, 0)}</small></span></div>`).join('');
+    tip.style.opacity = 1;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(8, x + 16 + tw > r.width ? x - tw - 16 : x + 16), r.width - tw - 8) + 'px';
+    tip.style.top = Math.max(8, e.clientY - r.top - 60) + 'px';
+    eq.redraw(); dd.redraw();
+  }
+  box.addEventListener('pointermove', onMove);
+  box.addEventListener('pointerleave', () => { hover = -1; tip.style.opacity = 0; eq.redraw(); dd.redraw(); });
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'logbtn') { logScale = !logScale; b.setAttribute('aria-pressed', logScale); }
+    else if (b.id === 'pctbtn') { pctMode = !pctMode; b.setAttribute('aria-pressed', pctMode); }
+    else {
+      const n = b.dataset.n;
+      if (on[n] && names.filter(x => on[x]).length === 1) return;
+      on[n] = !on[n]; b.setAttribute('aria-pressed', on[n]);
+    }
+    eq.redraw(); dd.redraw();
+  });
+
+  /* ---------- tabulka roků ---------- */
+  const years = Object.keys(B.years).sort();
+  const hYear = D.holdout_from.slice(0, 4);
+  const cell = v => {
+    if (v === undefined) return '<td>–</td>';
+    const a = Math.min(1, Math.abs(v) / .3), c = v >= 0 ? `rgba(77,255,176,${.08 + a * .45})` : `rgba(255,92,122,${.08 + a * .5})`;
+    return `<td style="background:${c}">${pct(v, 1, true)}</td>`;
+  };
+  const rowsY = [...order, ...refs];
+  document.getElementById('years').innerHTML =
+    `<caption class="sr-only" style="position:absolute;left:-9999px">Roční výnosy strategií a S&P 500</caption><thead><tr><th>Strategie</th>${years.map(y => `<th class="${y >= hYear ? 'h' : ''}">${y}${y >= hYear ? ' 🔒' : ''}</th>`).join('')}</tr></thead><tbody>` +
+    rowsY.map(n => `<tr><th style="color:${COL[n]}">${NAME[n] || n}</th>${years.map(y => cell(any(n).years[y])).join('')}</tr>`).join('') + '</tbody>';
+  /* ---------- originkit Wire Terrain z ročních výnosů ---------- */
+  (function terrain() {
+    const rowsY = SHOWN.filter(n => names.includes(n)); // jen hlavní linie, ať je krajina čitelná
+    document.getElementById('ttag').textContent = `${rowsY.length} hřebenů × ${years.length} let · zlatá čára = začátek zamčených dat`;
+    const M = rowsY.map(n => years.map(y => any(n).years[y] || 0));
+    const R = M.length, Cn = years.length, SUB = 5;
+    const sample = (r, cx) => { // hladká interpolace mezi roky
+      const x = Math.max(0, Math.min(Cn - 1, cx)), i = Math.floor(x), f = x - i, j = Math.min(Cn - 1, i + 1);
+      const s = f * f * (3 - 2 * f); return M[r][i] * (1 - s) + M[r][j] * s;
+    };
+    const hy = years.indexOf(hYear);
+    loop(document.getElementById('terrain'), (ctx, w, h, t) => {
+      ctx.clearRect(0, 0, w, h);
+      const sway = RM ? 0 : Math.sin(t / 4000) * .12;
+      const proj = (gx, gz, v) => { // gx 0..1, gz 0..1 (hloubka)
+        const x0 = (gx - .5) * Math.cos(sway) - (gz - .5) * Math.sin(sway) * .6;
+        const z = (gz - .5) * Math.cos(sway) + (gx - .5) * Math.sin(sway) * .6 + .5;
+        const k = 1 / (1 + z * .9); // dál = menší a výš na obrazovce
+        return [w * .54 + x0 * w * .86 * k, h * .8 - z * h * .48 - v * h * .85 * k, k];
+      };
+      // rovina nuly
+      ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+      for (let c = 0; c <= Cn - 1; c++) {
+        ctx.beginPath();
+        for (let r = 0; r < R; r++) { const [x, y] = proj(c / (Cn - 1), r / (R - 1 || 1), 0); r ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.stroke();
+      }
+      // hřebeny odzadu dopředu
+      for (let r = R - 1; r >= 0; r--) {
+        const n = rowsY[r], col = COL[n] || '#fff';
+        const pts = [];
+        for (let s = 0; s <= (Cn - 1) * SUB; s++) { const cx = s / SUB; pts.push(proj(cx / (Cn - 1), r / (R - 1 || 1), sample(r, cx))); }
+        const base = [proj(1, r / (R - 1 || 1), 0), proj(0, r / (R - 1 || 1), 0)];
+        ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        base.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath();
+        const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, col + '30'); g.addColorStop(1, col + '05');
+        ctx.fillStyle = g; ctx.fill();
+        ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.strokeStyle = col; ctx.lineWidth = n === champ ? 2.4 : 1.4; ctx.shadowColor = col; ctx.shadowBlur = n === champ ? 14 : 4; ctx.stroke(); ctx.shadowBlur = 0;
+        // svislé dráty po letech
+        ctx.strokeStyle = col + '40'; ctx.lineWidth = 1;
+        for (let c = 0; c < Cn; c++) { const [x1, y1] = proj(c / (Cn - 1), r / (R - 1 || 1), M[r][c]); const [x2, y2] = proj(c / (Cn - 1), r / (R - 1 || 1), 0); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+        const [lx, ly] = proj(0, r / (R - 1 || 1), 0);
+        ctx.fillStyle = col; ctx.font = '600 12px Satoshi, system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        if (w > 520) ctx.fillText(NAME[n] || n, lx - 8, ly);
+      }
+      if (hy > 0) { // začátek zamčených dat
+        const [x1, y1] = proj(hy / (Cn - 1), 0, 0), [x2, y2] = proj(hy / (Cn - 1), 1, 0);
+        ctx.strokeStyle = 'rgba(255,209,102,.8)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }, {animate: true});
+  })();
+
+  /* ---------- brány ---------- */
+  const G = D.gates || [];
+  const okN = G.filter(g => g.ok).length;
+  document.getElementById('gatelead').textContent = `${okN} z ${G.length} bran prošlo pro šampiona „${NAME[champ]}“ na datech 2007–2024. Stačí jedna červená a strategie neprojde. Rozhodčí je smí jen zpřísnit.`;
+  const why = {
+    'Sharpe mimo vzorek': 'Výnos na jednotku rizika jen na datech, na kterých se neladilo.',
+    'Největší propad': 'Nejhorší pokles od vrcholu. Kolik bys musel vydržet.',
+    'Ziskové kvartály': 'Jak často kvartál skončí v plusu.',
+    'Ziskové roky': 'Jak často celý rok skončí v plusu.',
+    'Sharpe při 3x vyšších poplatcích': 'Přežije to dražšího brokera a horší ceny?'
+  };
+  document.getElementById('gates').innerHTML = G.map((g, i) => {
+    const key = Object.keys(why).find(k => g.name.startsWith(k));
+    const txt = key ? why[key] : g.name.startsWith('Pravděpodobnost') ? 'Čím víc variant zkusíš, tím snáz najdeš náhodného vítěze. Tohle to započítá.'
+      : g.name.startsWith('Lepší') ? 'Výnos na jednotku rizika proti prostému držení indexu.' : 'Vyhodí nejdůležitější trh. Stojí strategie na jedné noze?';
+    return `<article class="card ${i % 4 === 0 || i % 4 === 3 ? 'wide' : 'third'} reveal ${g.ok ? '' : 'bad'}">
+      <span class="pill ${g.ok ? 'ok' : 'no'}">${g.ok ? '✓ prošla' : '✗ neprošla'}</span>
+      <h3>${esc(g.name)}</h3>
+      <div class="big num ${g.ok ? 'pos' : 'neg'}" data-shuffle>${esc(nb(g.value.replace('.', ',')))}</div>
+      <small>potřeba ${esc(nb(g.need.replace('.', ',').replace('>=', '≥').replace('<=', '≤')))} · ${txt}</small></article>`;
+  }).join('');
+
+  /* holdout */
+  const hp = document.getElementById('holdpill'), hc = document.getElementById('holdcard');
+  hp.className = 'pill ' + (holdOk ? 'ok' : 'no'); hp.textContent = holdOk ? '✓ odpovídá' : '✗ neodpovídá';
+  if (!holdOk) hc.classList.add('bad');
+  document.getElementById('holdtext').textContent = `Roční výnos na datech 2007–2024 (plný pruh) a na zamčených datech od ${czDate(D.holdout_from)} (zlatý pruh). Šampion na zamčených datech ${holdOk ? 'potvrdil' : 'nepotvrdil'} výsledek z walk-forwardu, proto zatím běží jen papírově.`;
+  const hb = [...order, ...refs].map(n => [n, any(n)]);
+  const ext = Math.max(...hb.flatMap(([, s]) => [Math.abs(s.in.cagr), Math.abs(s.holdout.cagr)])) * 1.7; // místo na popisek i na mobilu
+  const span = (v, c, top) => {
+    const z = 50, wv = Math.abs(v) / ext * 50, left = v >= 0 ? z : z - wv;
+    return `<span style="left:${left}%;width:${wv}%;background:${c};top:${top}px;height:11px"></span>` +
+      `<em style="${v >= 0 ? `left:${z + wv}%` : `right:${100 - z + wv}%`};top:${top + 6}px" class="num">${pct(v, 1, true)}</em>`;
+  };
+  document.getElementById('holdbars').innerHTML = hb.map(([n, s]) =>
+    `<div class="bar"><span style="color:${COL[n]}">${NAME[n] || n}</span><div class="tr" style="height:30px"><i class="zero" style="left:50%"></i>${span(s.in.cagr, COL[n], 2)}${span(s.holdout.cagr, '#ffd166', 16)}</div></div>`).join('');
+
+  /* ---------- prop ---------- */
+  const P = D.prop || [], pr = D.prop_rules;
+  document.getElementById('proprules').textContent = `Laboratoř spustí výzvu na začátku každého měsíce 2007–2024: cíl +${fmt(pr.target * 100)} % do ${pr.max_days} obchodních dní, denní ztráta max ${fmt(pr.daily_loss * 100)} %, celková max ${fmt(pr.max_loss * 100)} %. Posuvníkem zvyšuješ riziko. Víc rizika = rychlejší cíl, ale častější porušení, a každé porušení stojí poplatek za výzvu.`;
+  const mult = document.getElementById('mult');
+  const setProp = () => {
+    const p = P[+mult.value];
+    document.getElementById('multv').textContent = p.mult + '×' + (p.mult > 1 ? ' (páka)' : ' (bez páky)');
+    document.getElementById('stack').innerHTML = [['pass', 'var(--mint)'], ['breach', 'var(--rose)'], ['timeout', '#56607a']].map(([k, c]) =>
+      `<div style="flex-grow:${Math.max(p[k], .0001)};background:${c};${k === 'timeout' ? 'color:#e9edf5' : ''}">${p[k] >= .08 ? fmt(p[k] * 100) + ' %' : ''}</div>`).join('');
+    document.getElementById('propnote').textContent = `Splněno ${fmt(p.pass * 100)} %, porušení ${fmt(p.breach * 100)} %, nestihlo ${fmt(p.timeout * 100)} % z ${p.starts} startů; medián do splnění ${p.median_days ?? '–'} dní.` + (p.mult > 1 ? ' Páku laboratoř jen simuluje, sama ji nikdy nezapíná.' : '');
+  };
+  mult.addEventListener('input', setProp); setProp();
+
+  /* ---------- signál ---------- */
+  const sig = D.signal;
+  if (sig) {
+    const rate = sig.eurusd || 1;
+    // skutečné podíly po zaokrouhlení na celé kusy (ne cílové váhy)
+    const pos = sig.positions.map(p => ({...p, weight: p.usd / (sig.capital * rate)})).filter(p => p.weight > 0.0005);
+    const PAL = ['#4dffb0', '#5fe3ff', '#b98bff', '#ff8a4c', '#ffd166', '#ff5c7a', '#7aa2ff', '#9be15d', '#f78fb3', '#56e0c8', '#c9a7ff', '#ffb36b', '#8d97ad'];
+    document.getElementById('siglead').textContent = `Signál k ${czDate(sig.data_date)} pro ${fmt(sig.capital)} ${sig.currency}: rozložení, které by šampion držel do konce měsíce. Jen papírový deník, nic se nezadává. Najeď na kus koláče nebo řádek.`;
+    let acc = 0;
+    const R0 = 15.915; // obvod 100
+    document.getElementById('donut').innerHTML = `<circle r="${R0}" cx="21" cy="21" fill="none" stroke="#141b29" stroke-width="5"></circle>` +
+      pos.map((p, i) => { const s = `<circle data-i="${i}" r="${R0}" cx="21" cy="21" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="5" stroke-dasharray="${p.weight * 100} ${100 - p.weight * 100}" stroke-dashoffset="${-acc}"><title>${esc(p.symbol)} ${pct(p.weight)}</title></circle>`; acc += p.weight * 100; return s; }).join('');
+    const total = pos.reduce((s, p) => s + p.weight, 0);
+    const mid = () => { document.getElementById('dmid').textContent = eur(sig.capital); document.getElementById('dsub').textContent = `${pct(total, 0)} investováno vč. státovek`; };
+    mid();
+    document.getElementById('poslist').innerHTML = pos.map((p, i) =>
+      `<li data-i="${i}" tabindex="0"><i style="--c:${PAL[i % PAL.length]}"></i><b>${esc(p.symbol)}</b><small>${esc(p.name)}</small><span class="num">${pct(p.weight)} · ${eur(p.weight * sig.capital)}</span></li>`).join('');
+    const hl = i => {
+      document.querySelectorAll('#donut circle[data-i]').forEach(c => { c.style.strokeWidth = c.dataset.i == i ? 7 : 5; c.style.opacity = i < 0 || c.dataset.i == i ? 1 : .35; });
+      document.querySelectorAll('#poslist li').forEach(l => l.classList.toggle('on', l.dataset.i == i));
+      if (i < 0) return mid();
+      const p = pos[i];
+      document.getElementById('dmid').textContent = pct(p.weight);
+      document.getElementById('dsub').textContent = `${p.symbol} · ${eur(p.weight * sig.capital)}`;
+    };
+    document.querySelectorAll('#donut circle[data-i], #poslist li').forEach(el => {
+      el.addEventListener('pointerenter', () => hl(+el.dataset.i)); el.addEventListener('focus', () => hl(+el.dataset.i));
+      el.addEventListener('pointerleave', () => hl(-1)); el.addEventListener('blur', () => hl(-1));
+    });
+  }
+
+  /* ---------- debata ---------- */
+  document.getElementById('debate').innerHTML = D.debate.map((d, i) => {
+    const [day, time] = d.at.split('T');
+    return `<div class="ev reveal"><div class="y num">Kolo ${i + 1}<small>${czDate(day)}</small></div><div><p>${esc(d.text)}</p></div></div>`;
+  }).join('') || '<p class="note">Zatím žádná debata.</p>';
+
+  document.getElementById('gen').textContent = `data k ${czDate(D.data_to)}, export ${czDate(D.generated.slice(0, 10))}`;
+  observeReveals(); spotlight();
+}
+</script>
+<a id="hub-back" href="/kvanta/" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:7px 13px;border-radius:999px;background:rgba(17,17,24,.88);color:#fff;font:600 13px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.3)">← Trading · Kvanta</a></body>
+</html>

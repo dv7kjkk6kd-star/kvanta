@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boti z videa — Trader lab</title>
+<meta name="description" content="Tři intradenní boti na QQQ podle videa, přenesení do laboratoře a poctivě přepočítaní na skutečných 5minutových svíčkách. Každý přepínač funguje.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --bg:#05070c;--bg2:#0a0e17;--ink:#eef1f7;--muted:#8b93a7;--line:#1d2433;--card:#0c111b;
+  --mint:#4dffb0;--cyan:#5fe3ff;--orange:#ffb547;--violet:#b98bff;--rose:#ff5c7a;--gold:#ffd166;--green:#46e38a;
+  --head:'Clash Display',system-ui,sans-serif;--body:'Satoshi',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(90% 60% at 50% -10%,#16123a 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.num{font-variant-numeric:tabular-nums}
+.pos{color:var(--green)}.neg{color:var(--rose)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--violet);box-shadow:0 0 12px var(--violet)}
+
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,7,12,.65);border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font:600 18px var(--head);text-decoration:none}
+.logo svg{width:24px;height:24px}
+.top nav{display:flex;gap:20px;margin-left:auto}
+.top nav a{text-decoration:none;color:var(--muted);font-size:15px}
+.top nav a:hover,.top nav a[aria-current]{color:var(--ink)}
+
+/* hero */
+.hero{padding:70px 0 30px;text-align:center}
+.hero h1{font-size:clamp(46px,9vw,112px);margin:18px 0 16px;text-shadow:0 0 40px rgba(185,139,255,.4)}
+.hero h1 .dot{color:var(--violet)}
+.lead{max-width:720px;margin:0 auto;color:#c3c9d6;font-size:clamp(16px,1.9vw,19px)}
+.warn{display:inline-flex;gap:10px;align-items:center;margin-top:22px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,209,102,.4);background:rgba(255,209,102,.07);color:var(--gold);font-size:14.5px;text-align:left}
+
+/* kawai: blur-in + slide-up */
+.split .w{display:inline-block;white-space:nowrap}
+.split .c{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(.25em) scale(1.08)}
+.split.go .c{animation:blurIn .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*30ms)}
+@keyframes blurIn{to{opacity:1;filter:blur(0);transform:none}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* panel botů ve stylu videa */
+.board{display:grid;gap:14px;padding:16px;border-radius:26px;background:linear-gradient(180deg,rgba(18,22,40,.85),rgba(10,13,22,.9));border:1px solid #232a40;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(185,139,255,.06) inset}
+.bar1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font:700 15px var(--mono);letter-spacing:.06em;color:#cfd3ff;display:flex;align-items:center;gap:8px}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:#0b0f1a;border:1px solid var(--line)}
+.seg button{all:unset;cursor:pointer;padding:5px 12px;border-radius:8px;font:600 13px var(--body);color:var(--muted)}
+.seg button[aria-pressed=true]{background:#1d2440;color:var(--ink)}
+.seg button:focus-visible{outline:2px solid var(--cyan)}
+.legend{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.lg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font:600 12px var(--mono);background:#0b0f1a}
+.lg i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+
+.tiles{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:12px}
+.tile{padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.tile small{display:block;font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile b{display:block;font:700 clamp(22px,2.6vw,30px)/1.15 var(--mono);margin-top:6px}
+.tile.big b{font-size:clamp(34px,4.6vw,54px);text-shadow:0 0 30px currentColor}
+.tile span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+
+.bots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bot{--x:50%;--y:50%;all:unset;box-sizing:border-box;cursor:pointer;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.bot::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--x) var(--y),color-mix(in srgb,var(--c) 18%,transparent),transparent 60%)}
+.bot:hover::before,.bot[aria-pressed=true]::before{opacity:1}
+.bot[aria-pressed=true]{border-color:color-mix(in srgb,var(--c) 60%,var(--line));border-left-color:var(--c)}
+.bot:hover{transform:translateY(-2px)}
+.bot:focus-visible{outline:2px solid var(--cyan)}
+.bot small{position:relative;font:700 13px var(--mono);color:var(--c)}
+.bot b{position:relative;display:block;font:700 clamp(24px,2.8vw,32px)/1.2 var(--mono);margin:4px 0 2px}
+.bot span{position:relative;display:block;color:var(--muted);font:500 12.5px var(--mono)}
+.bot em{position:relative;display:block;font-style:normal;color:#aeb5c6;font-size:13px;margin-top:6px}
+
+.ctl{padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.ctl h3{font:700 12px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.btabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.btabs button{all:unset;cursor:pointer;padding:5px 12px;border-radius:9px;border:1px solid var(--line);font:700 12.5px var(--mono);color:var(--muted)}
+.btabs button[aria-pressed=true]{color:var(--c);border-color:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 30%,transparent)}
+.btabs button:focus-visible{outline:2px solid var(--cyan)}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:11px;border:1px solid #1c2a26;background:#0b1512;font:600 13.5px var(--body)}
+.tg.off{border-color:var(--line);background:#0c0f17}
+.tg label{cursor:pointer;flex:1}
+.tg .st{font:700 10.5px var(--mono);color:var(--green);margin-right:6px}
+.tg.off .st{color:#5c6478}
+.switch{position:relative;width:40px;height:22px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.switch i{position:absolute;inset:0;border-radius:99px;background:#232a3a;transition:background .2s;pointer-events:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cfd6e4;transition:transform .2s}
+.switch input:checked+i{background:#1f7a4d;box-shadow:0 0 12px rgba(70,227,138,.4)}
+.switch input:checked+i::after{transform:translateX(18px);background:#eafff3}
+.switch input:focus-visible+i{outline:2px solid var(--cyan);outline-offset:2px}
+.status{display:flex;align-items:center;gap:8px;margin-top:10px;font:500 13px var(--mono);color:#9aa3b8}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.2s infinite}
+
+.chartcard{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.chead{display:flex;align-items:center;gap:10px;margin-bottom:8px;font:700 14px var(--mono)}
+.chead button{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#141a29;border:1px solid var(--line)}
+.chead button:focus-visible{outline:2px solid var(--cyan)}
+.chead .sum{margin-left:auto;font-weight:700}
+#daybox{position:relative;height:clamp(280px,40vw,400px)}
+#curvebox{position:relative;height:170px}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;z-index:3;padding:8px 10px;border-radius:10px;background:rgba(10,14,23,.95);border:1px solid #2a3346;font:500 12.5px var(--mono);line-height:1.5;opacity:0;transition:opacity .12s;white-space:nowrap}
+
+.cal{display:grid;grid-template-columns:repeat(5,1fr) .9fr;gap:6px}
+.cal .hd{font:700 11px var(--mono);color:var(--muted);text-align:center;padding:4px 0}
+.day{all:unset;box-sizing:border-box;cursor:pointer;min-height:58px;padding:7px 9px;border-radius:11px;border:1px solid var(--line);background:#0b0f19;font:700 13px var(--mono);display:flex;flex-direction:column;justify-content:space-between}
+.day.g{background:rgba(70,227,138,.08);border-color:rgba(70,227,138,.35)}
+.day.r{background:rgba(255,92,122,.09);border-color:rgba(255,92,122,.4)}
+.day.empty{cursor:default;opacity:.35}
+.day.sel{outline:2px solid var(--gold);outline-offset:1px}
+.day small{font:500 11px var(--mono);color:var(--muted)}
+.day:focus-visible{outline:2px solid var(--cyan)}
+.wk{min-height:58px;padding:7px 9px;border-radius:11px;border:1px dashed #2a3346;font:700 13px var(--mono);display:flex;flex-direction:column;justify-content:space-between}
+.wk small{font:500 11px var(--mono);color:var(--muted)}
+
+.tbl{max-height:420px;overflow:auto;border-radius:14px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font:500 13px var(--mono)}
+th,td{padding:8px 10px;text-align:left;white-space:nowrap}
+thead th{position:sticky;top:0;background:#0d1220;color:var(--muted);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+tbody tr{border-top:1px solid #151b29}
+tbody tr:hover{background:#101626}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font:700 11.5px var(--mono);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.call{color:var(--green)}.put{color:var(--rose)}
+
+section{padding:clamp(60px,9vw,110px) 0}
+.head{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:end;margin-bottom:34px}
+.head h2{font-size:clamp(34px,5vw,58px);margin-top:12px}
+.head p{color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{--x:50%;--y:50%;position:relative;padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;isolation:isolate}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(240px circle at var(--x) var(--y),var(--c,#b98bff),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.card:hover::after{opacity:1}
+.card h3{font-size:21px;margin:10px 0 8px}
+.card p,.card li{color:#aeb5c6;font-size:15px}
+.card ul{padding-left:18px;display:grid;gap:4px;margin-top:8px}
+.card .k{font:700 12px var(--mono);color:var(--c)}
+.claims{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.claim{padding:14px;border-radius:14px;border:1px solid var(--line);background:#0b0f19}
+.claim b{display:block;font:700 22px var(--mono)}
+.claim span{color:var(--muted);font-size:13px}
+.vs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+footer{padding:50px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer p+p{margin-top:10px}
+
+@media (max-width:900px){
+  .tiles{grid-template-columns:1fr 1fr}.tile.big{grid-column:1/-1}
+  .bots,.grid3,.head{grid-template-columns:1fr}
+  .sw{grid-template-columns:1fr 1fr}
+  .claims,.vs{grid-template-columns:1fr 1fr}
+  .top nav a:not([aria-current]):not(.home){display:none}
+  .cal{grid-template-columns:repeat(5,1fr)}.cal .wk,.cal .hd.w{display:none}
+}
+@media (max-width:480px){.sw{grid-template-columns:1fr}.day{min-height:50px;padding:5px;font-size:11px}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .split .c,.reveal{opacity:1;filter:none;transform:none;animation:none!important;transition:none}
+  .brand i,.status i{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Trader lab, hlavní stránka">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18l5-6 4 3 6-9 3 3" stroke="#4dffb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="2.2" fill="#ff8a4c"/></svg>
+      Trader lab
+    </a>
+    <nav aria-label="Stránky">
+      <a href="#panel" aria-current="page">Boti z videa</a><a href="#strategie">Strategie</a><a href="#skeptik">Skeptik</a><a class="home" href="index.html">← Laboratoř</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="hero wrap">
+  <span class="eyebrow"><i></i>Nová odrážka · podle videa @nickafischer</span>
+  <h1 class="split" data-auto>Boti z&nbsp;videa<span class="dot">.</span></h1>
+  <p class="lead reveal">Tři intradenní boti na Nasdaq 100 (QQQ), stejný panel jako ve videu, každý přepínač funguje. Rozdíl: tady neběží screenshoty, ale skutečné pětiminutové svíčky QQQ za posledních <b id="ndays">59</b> obchodních dní a obchody se dají přepočítat při každé změně.</p>
+  <div class="warn reveal">⚠ Video obchoduje opce 0DTE s pákou. Tady se počítá s akciemi QQQ bez páky a jen papírově. Nic se nezadává.</div>
+</div>
+
+<section id="panel" style="padding-top:20px">
+  <div class="wrap">
+    <div class="board reveal">
+      <div class="bar1">
+        <span class="brand"><i></i>QQQ BOTS</span>
+        <div class="seg" id="period" role="group" aria-label="Období">
+          <button type="button" data-p="day" aria-pressed="false">Den</button><button type="button" data-p="week" aria-pressed="true">Týden</button><button type="button" data-p="month" aria-pressed="false">Měsíc</button><button type="button" data-p="all" aria-pressed="false">Vše</button>
+        </div>
+        <div class="seg" id="capseg" role="group" aria-label="Kapitál">
+          <button type="button" data-c="10000" aria-pressed="true">10 000 €</button><button type="button" data-c="25000" aria-pressed="false">25 000 €</button><button type="button" data-c="100000" aria-pressed="false">100 000 €</button>
+        </div>
+        <div class="legend"><span class="lg" style="--c:var(--orange)"><i></i>QQQ</span><span class="lg" style="--c:var(--green)"><i></i>QQQ OG</span><span class="lg" style="--c:var(--violet)"><i></i>QQQ TREND</span></div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile big"><small id="plabel">Zisk týdne</small><b class="num" id="pprofit">–</b><span id="ppct"></span></div>
+        <div class="tile"><small>Obchody</small><b class="num" id="ptrades">–</b><span>v období</span></div>
+        <div class="tile"><small>Výhry / prohry</small><b class="num" id="pwl">–</b><span id="pwr"></span></div>
+        <div class="tile"><small>Zelené dny</small><b class="num" id="pgreen">–</b><span>dny v plusu</span></div>
+        <div class="tile"><small>QQQ jen držet</small><b class="num" id="pbh">–</b><span>stejné období</span></div>
+      </div>
+
+      <div class="bots" id="bots"></div>
+
+      <div class="ctl">
+        <h3>Ovládání botů</h3>
+        <div class="btabs" id="btabs"></div>
+        <div class="sw" id="switches"></div>
+        <div class="status" aria-live="polite"><i></i><span id="status">Skenuji QQQ…</span></div>
+      </div>
+
+      <div class="chartcard">
+        <div class="chead"><button type="button" id="prev" aria-label="Předchozí den">◀</button><span id="dlabel"></span><button type="button" id="next" aria-label="Další den">▶</button><span class="sum num" id="dsum"></span></div>
+        <div id="daybox"><canvas id="dayc" role="img" aria-label="Pětiminutové svíčky QQQ vybraného dne se vstupy a výstupy botů"></canvas><div class="tip" id="tip"></div></div>
+      </div>
+
+      <div class="chartcard">
+        <div class="chead"><span>KŘIVKA ZISKU</span><span class="sum num" id="csum"></span></div>
+        <div id="curvebox"><canvas id="curve" role="img" aria-label="Kumulativní zisk botů den po dni"></canvas></div>
+      </div>
+
+      <div class="chartcard">
+        <div class="chead"><button type="button" id="mprev" aria-label="Předchozí měsíc">◀</button><span id="mlabel"></span><button type="button" id="mnext" aria-label="Další měsíc">▶</button></div>
+        <div class="cal" id="cal"></div>
+      </div>
+
+      <div class="chartcard">
+        <div class="chead"><span id="tlabel">OBCHODY</span></div>
+        <div class="tbl"><table id="trades"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="strategie">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Co říká video</span><h2 class="split">Tři boti, tři strategie.</h2></div>
+      <p class="reveal">Z titulků a stavových hlášek panelu: každý bot obchoduje jinou věc, autor jede střední riziko a ladil je asi tři měsíce. Pravidla níže jsou náš přepis do přesných podmínek; přesný kód autor nezveřejnil.</p>
+    </div>
+    <div class="grid3">
+      <article class="card reveal" style="--c:var(--orange)"><span class="k">QQQ · „Watching for a pullback…“</span><h3>Pullback do trendu</h3>
+        <p>Když trh roste, nekupuje na vrcholu, ale počká na krátký pokles k průměru a vstoupí, až se cena odrazí zpět.</p>
+        <ul><li>Trend: EMA 9 nad EMA 21 (pro PUT opačně)</li><li>Předchozí svíčka sáhla na EMA 21</li><li>Aktuální svíčka zavřela zpět nad EMA 9 a je zelená</li><li>Cíl 1,5 × ATR, stop 1 × ATR</li></ul></article>
+      <article class="card reveal" style="--c:var(--green)"><span class="k">QQQ OG · „Checking momentum…“</span><h3>Momentum průraz</h3>
+        <p>Původní bot: naskočí, když cena prorazí maximum posledních 30 minut a s průrazem přijde vyšší objem.</p>
+        <ul><li>Zavření nad maximem 6 předchozích svíček (PUT: pod minimem)</li><li>Objem nad 1,2 × průměr 20 svíček</li><li>Cíl 2 × ATR, stop 1 × ATR</li></ul></article>
+      <article class="card reveal" style="--c:var(--violet)"><span class="k">QQQ TREND · „Reading the trend…“</span><h3>Obrat a jízda s trendem</h3>
+        <p>„Když přijde obrat a jde to zpátky“: bot vstoupí při překřížení krátkého a delšího průměru a drží, dokud trend vydrží, s posuvným stopem.</p>
+        <ul><li>EMA 9 překříží EMA 21</li><li>Trend filtr: cena nad VWAP a EMA 21 roste</li><li>Cíl 2,5 × ATR, trailing stop 1 × ATR</li></ul></article>
+    </div>
+    <div class="grid3" style="margin-top:14px">
+      <article class="card reveal" style="--c:var(--cyan)"><span class="k">Ochrana</span><h3>Stop loss, denní limit, profit lock</h3>
+        <p>Stop loss zavře obchod při ztrátě 1 × ATR. Denní limit vypne bota po ztrátě 1 % kapitálu za den. Profit lock ho vypne po zisku 1,5 %. Vše končí v 15:55, nic nedrží přes noc.</p></article>
+      <article class="card reveal" style="--c:var(--gold)"><span class="k">Filtry</span><h3>Trend filtr a chop filtr</h3>
+        <p>Trend filtr pustí CALL jen nad VWAP a PUT jen pod ním. Chop filtr přeskočí signály, když trh přešlapuje na místě (EMA 21 se za 30 minut posunula o méně než čtvrt ATR).</p></article>
+      <article class="card reveal" style="--c:var(--rose)"><span class="k">Riziko</span><h3>Low · Medium · High</h3>
+        <p>Velikost obchodu: 10 %, 25 % nebo 50 % kapitálu v akciích QQQ, vždy bez páky. Ve videu je Medium; opce s 50 kontrakty jsou ale páka mnohem vyšší.</p></article>
+    </div>
+    <h3 style="margin:40px 0 4px;font-size:22px" class="reveal">Co video ukazuje (tvrzení autora, týden od 9. 11.)</h3>
+    <div class="claims">
+      <div class="claim reveal"><b class="pos">+$26 364</b><span>zisk za týden</span></div>
+      <div class="claim reveal"><b>165</b><span>obchodů, 131 výher / 34 proher</span></div>
+      <div class="claim reveal"><b style="color:var(--violet)">+$16 024</b><span>QQQ TREND, 69 obchodů, 77 % výher</span></div>
+      <div class="claim reveal"><b style="color:var(--green)">+$8 640</b><span>QQQ OG, 44 obchodů, 82 % výher</span></div>
+      <div class="claim reveal"><b style="color:var(--orange)">+$1 700</b><span>QQQ, 52 obchodů, 81 % výher</span></div>
+      <div class="claim reveal"><b class="neg">−$6 364</b><span>pátek 13. 11. („Lost money on Friday the 13th“)</span></div>
+      <div class="claim reveal"><b class="neg">−$4 473</b><span>úterý 3. 11.</span></div>
+      <div class="claim reveal"><b>50</b><span>opčních kontraktů na obchod, vstup kolem $5</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="skeptik" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow"><i></i>Skeptik k videu</span><h2 class="split">Co screenshot neukáže.</h2></div>
+      <p class="reveal" id="skeplead"></p>
+    </div>
+    <div class="vs" id="vs"></div>
+    <div class="grid3" style="margin-top:14px">
+      <article class="card reveal" style="--c:var(--rose)"><h3>Nedá se ověřit</h3><p>Video je záznam panelu, ne výpis od brokera. Chybí počet kontraktů ve všech dnech, poplatky, skluz a hlavně dlouhá historie. Dva týdny jsou šum.</p></article>
+      <article class="card reveal" style="--c:var(--gold)"><h3>Opce 0DTE = páka</h3><p>Opce s expirací v den obchodu násobí zisk i ztrátu. 50 kontraktů po $5 je $25 000 v sázce na pár minut. Stejný pohyb QQQ, který tu vydělá desítky eur, tam dělá tisíce dolarů oběma směry.</p></article>
+      <article class="card reveal" style="--c:var(--violet)"><h3>„Napiš do komentářů“</h3><p>Video končí výzvou do komentářů. To je běžný marketing kurzů a botů. Neznamená to podvod, ale motivace ukázat dobré týdny je silná.</p></article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:var(--ink)">Zdroje:</b> pětiminutové svíčky QQQ z Yahoo Finance (posledních ~60 dní, zpožděná neoficiální data); tvrzení a vzhled panelu z videa @nickafischer na Instagramu (snímky z 5. 12. 2026). Pravidla botů jsou náš přepis podle titulků a stavových hlášek, ne autorův kód.</p>
+    <p>Vzdělávací nástroj, ne finanční poradenství. Simulace na akciích bez páky, poplatky 0,02 % na stranu, bez daní a bez skluzu nad rámec poplatků. Minulé výsledky nezaručují budoucí. Nic se nezadává; o skutečných penězích rozhoduje jen majitel účtu. Stránka není spojená s autorem videa.</p>
+  </div>
+</footer>
+
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nb = s => s.replace(/ /g, ' ');
+const fmt = (n, d = 0) => nb(n.toLocaleString('cs-CZ', {minimumFractionDigits: d, maximumFractionDigits: d}));
+const sgn = (x, d = 0) => { const a = +Math.abs(x).toFixed(d); return (a && x > 0 ? '+' : a && x < 0 ? '−' : '') + fmt(a, d); }; // žádné „−0“
+const eurS = x => sgn(x) + ' €';
+const pctS = (x, d = 1) => sgn(x * 100, d) + ' %';
+const BOTS = [
+  {id: 'qqq', name: 'QQQ', col: '#ffb547', tgt: 1.5, status: ['Hlídám pullback…', 'Čekám na dotyk EMA 21…', 'Skenuji QQQ…']},
+  {id: 'og', name: 'QQQ OG', col: '#46e38a', tgt: 2.0, status: ['Kontroluji momentum…', 'Měřím objem…', 'Skenuji QQQ…']},
+  {id: 'trend', name: 'QQQ TREND', col: '#b98bff', tgt: 2.5, status: ['Čtu trend…', 'Hlídám překřížení EMA…', 'Skenuji QQQ…']}
+];
+const COLOF = Object.fromEntries(BOTS.map(b => [b.id, b.col]));
+const NAMEOF = Object.fromEntries(BOTS.map(b => [b.id, b.name]));
+const SW = [
+  ['auto', 'Automatické obchodování'], ['stop', 'Stop loss'], ['dll', 'Denní limit ztráty'],
+  ['trendf', 'Trend filtr'], ['trail', 'Trailing stop'], ['chop', 'Chop filtr'], ['lock', 'Profit lock']
+];
+const RISK = {low: .10, medium: .25, high: .50};
+const S = { // výchozí nastavení jako ve videu
+  qqq: {auto: 1, stop: 1, dll: 1, trendf: 0, trail: 0, chop: 1, lock: 0, risk: 'medium'},
+  og: {auto: 1, stop: 1, dll: 1, trendf: 0, trail: 0, chop: 1, lock: 0, risk: 'medium'},
+  trend: {auto: 1, stop: 1, dll: 1, trendf: 1, trail: 1, chop: 1, lock: 0, risk: 'medium'}
+};
+const COST = .0002;
+let state = {period: 'week', cap: 10000, bot: 'trend', day: null, month: null};
+
+/* ---------- kawai blur-in, reveal, spotlight ---------- */
+document.querySelectorAll('.split').forEach(el => {
+  el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+  let i = 0;
+  const wrap = node => [...node.childNodes].forEach(ch => {
+    if (ch.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      ch.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(part.includes(' ') ? ' ' : ' '); return; }
+        const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+        [...part].forEach(c => { const s = document.createElement('span'); s.className = 'c'; s.style.setProperty('--i', i++); s.textContent = c; w.append(s); });
+        frag.append(w);
+      });
+      ch.replaceWith(frag);
+    } else wrap(ch);
+  });
+  wrap(el);
+});
+document.querySelector('[data-auto]').classList.add('go');
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in', 'go'); io.unobserve(e.target); } }), {threshold: .1});
+document.querySelectorAll('.reveal,.split').forEach(el => io.observe(el));
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest('.card,.bot'); if (!c) return;
+  const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
+});
+
+/* ---------- data: svíčky v newyorském čase ---------- */
+const NY = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false});
+function prep(raw) {
+  const days = new Map();
+  for (const [t, o, h, l, c, v] of raw) {
+    const p = Object.fromEntries(NY.formatToParts(new Date(t * 1000)).map(x => [x.type, x.value]));
+    const m = (+p.hour % 24) * 60 + +p.minute;
+    if (m < 570 || m > 955) continue; // 9:30–15:55
+    const d = `${p.year}-${p.month}-${p.day}`;
+    if (!days.has(d)) days.set(d, []);
+    days.get(d).push({m, o, h, l, c, v});
+  }
+  return [...days].filter(([, b]) => b.length > 40).map(([d, b]) => ({d, b: indicators(b)}));
+}
+function indicators(b) {
+  let e9 = b[0].c, e21 = b[0].c, pv = 0, vv = 0, atr = b[0].h - b[0].l;
+  b.forEach((x, i) => {
+    e9 += (x.c - e9) * 2 / 10; e21 += (x.c - e21) * 2 / 22;
+    pv += (x.h + x.l + x.c) / 3 * x.v; vv += x.v;
+    const tr = i ? Math.max(x.h - x.l, Math.abs(x.h - b[i - 1].c), Math.abs(x.l - b[i - 1].c)) : x.h - x.l;
+    atr += (tr - atr) / 14;
+    const lo = Math.max(0, i - 20), win = b.slice(lo, i);
+    Object.assign(x, {e9, e21, vwap: vv ? pv / vv : x.c, atr, va: win.length ? win.reduce((s, y) => s + y.v, 0) / win.length : x.v});
+  });
+  return b;
+}
+
+/* ---------- signály tří botů ---------- */
+function signal(id, b, i) {
+  const x = b[i], p = b[i - 1];
+  if (id === 'qqq') {
+    if (x.e9 > x.e21 && p.l <= p.e21 && x.c > x.e9 && x.c > x.o) return 1;
+    if (x.e9 < x.e21 && p.h >= p.e21 && x.c < x.e9 && x.c < x.o) return -1;
+  } else if (id === 'og') {
+    const w = b.slice(i - 6, i), hi = Math.max(...w.map(y => y.h)), lo = Math.min(...w.map(y => y.l));
+    if (x.v > 1.2 * x.va && x.c > hi) return 1;
+    if (x.v > 1.2 * x.va && x.c < lo) return -1;
+  } else {
+    if (p.e9 <= p.e21 && x.e9 > x.e21) return 1;
+    if (p.e9 >= p.e21 && x.e9 < x.e21) return -1;
+  }
+  return 0;
+}
+
+/* ---------- simulace: jeden obchod najednou na bota, flat v 15:55 ---------- */
+function simulate(days, capUSD) {
+  const trades = [];
+  for (const bot of BOTS) {
+    const s = S[bot.id];
+    if (!s.auto) continue;
+    for (const {d, b} of days) {
+      let pos = null, dayPnl = 0, halted = false;
+      for (let i = 21; i < b.length; i++) {
+        const x = b[i];
+        if (pos) {
+          let exit = null;
+          if (pos.stop !== null && (pos.dir > 0 ? x.l <= pos.stop : x.h >= pos.stop)) exit = pos.stop;
+          else if (pos.dir > 0 ? x.h >= pos.tgt : x.l <= pos.tgt) exit = pos.tgt;
+          else if (x.m >= 955 || i === b.length - 1) exit = x.c;
+          if (exit !== null) {
+            const pnl = pos.qty * (exit - pos.e) * pos.dir - COST * pos.qty * (pos.e + exit);
+            trades.push({bot: bot.id, d, mIn: pos.m, mOut: x.m, dir: pos.dir, qty: pos.qty, e: pos.e, x: exit, pnl, iIn: pos.i, iOut: i});
+            dayPnl += pnl; pos = null;
+            if (s.dll && dayPnl <= -.01 * capUSD) halted = true;
+            if (s.lock && dayPnl >= .015 * capUSD) halted = true;
+            continue;
+          }
+          if (s.trail && pos.stop !== null) pos.stop = pos.dir > 0 ? Math.max(pos.stop, x.h - pos.a) : Math.min(pos.stop, x.l + pos.a);
+        }
+        if (pos || halted || x.m < 585 || x.m > 930) continue;
+        let dir = signal(bot.id, b, i);
+        if (!dir) continue;
+        const slope = x.e21 - b[i - 6].e21;
+        if (s.chop && Math.abs(slope) < .25 * x.atr) continue;
+        if (s.trendf && (dir > 0 ? !(x.c > x.vwap && slope > 0) : !(x.c < x.vwap && slope < 0))) continue;
+        const a = x.atr, qty = capUSD * RISK[s.risk] / x.c;
+        pos = {dir, e: x.c, qty, m: x.m, i, a, stop: s.stop ? x.c - dir * a : null, tgt: x.c + dir * bot.tgt * a};
+      }
+    }
+  }
+  return trades.sort((p, q) => p.d < q.d ? -1 : p.d > q.d ? 1 : p.mIn - q.mIn);
+}
+
+/* ---------- vykreslení ---------- */
+let DAYS = [], TR = [], RATE = 1.08;
+const hhmm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const czd = d => { const [y, m, dd] = d.split('-'); return `${+dd}. ${+m}. ${y}`; };
+const WD = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
+const wday = d => new Date(d + 'T12:00:00Z').getUTCDay();
+const monday = d => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7)); return t.toISOString().slice(0, 10); };
+function periodDays() {
+  const d = state.day, all = DAYS.map(x => x.d);
+  if (state.period === 'day') return [d];
+  if (state.period === 'week') { const mo = monday(d); return all.filter(x => monday(x) === mo); }
+  if (state.period === 'month') return all.filter(x => x.slice(0, 7) === d.slice(0, 7));
+  return all;
+}
+function render() {
+  const capUSD = state.cap * RATE;
+  TR = simulate(DAYS, capUSD);
+  const inP = new Set(periodDays()), tp = TR.filter(t => inP.has(t.d));
+  const eu = x => x / RATE;
+  const tot = tp.reduce((s, t) => s + t.pnl, 0);
+  const lbl = {day: 'Zisk dne', week: 'Zisk týdne', month: 'Zisk měsíce', all: 'Zisk za ' + DAYS.length + ' dní'}[state.period];
+  document.getElementById('plabel').textContent = `${lbl} · od ${czd([...inP][0])}`;
+  const pp = document.getElementById('pprofit'); pp.textContent = eurS(eu(tot)); pp.className = 'num ' + (tot >= 0 ? 'pos' : 'neg');
+  document.getElementById('ppct').textContent = `${pctS(tot / capUSD, 2)} z ${fmt(state.cap)} €`;
+  const w = tp.filter(t => t.pnl > 0).length;
+  document.getElementById('ptrades').textContent = fmt(tp.length);
+  document.getElementById('pwl').textContent = `${w} / ${tp.length - w}`;
+  document.getElementById('pwr').textContent = tp.length ? `${fmt(w / tp.length * 100)} % výher` : 'bez obchodů';
+  const byDay = {}; TR.forEach(t => byDay[t.d] = (byDay[t.d] || 0) + t.pnl);
+  const pd = [...inP];
+  document.getElementById('pgreen').textContent = `${pd.filter(d => byDay[d] > 0).length} / ${pd.length}`;
+  // jen držet QQQ ve stejném období
+  const first = DAYS.find(x => x.d === pd[0]), last = DAYS.find(x => x.d === pd[pd.length - 1]);
+  const bh = last.b[last.b.length - 1].c / first.b[0].o - 1;
+  const pb = document.getElementById('pbh'); pb.textContent = pctS(bh); pb.className = 'num ' + (bh >= 0 ? 'pos' : 'neg');
+
+  document.getElementById('bots').innerHTML = BOTS.map(b => {
+    const t = tp.filter(x => x.bot === b.id), p = t.reduce((s, x) => s + x.pnl, 0), ww = t.filter(x => x.pnl > 0).length;
+    return `<button type="button" class="bot" data-b="${b.id}" style="--c:${b.col}" aria-pressed="${state.bot === b.id}"><small>${b.name}${S[b.id].auto ? '' : ' · vypnuto'}</small><b class="num ${p >= 0 ? 'pos' : 'neg'}">${eurS(eu(p))}</b><span>${t.length} obchodů · ${t.length ? fmt(ww / t.length * 100) : 0} % výher</span></button>`;
+  }).join('');
+  renderControls(); drawDay(); drawCurve(byDay); renderCal(byDay); renderTrades();
+}
+function renderControls() {
+  const b = BOTS.find(x => x.id === state.bot), s = S[state.bot];
+  document.getElementById('btabs').innerHTML = BOTS.map(x => `<button type="button" data-b="${x.id}" style="--c:${x.col}" aria-pressed="${x.id === state.bot}">${x.name}</button>`).join('');
+  document.getElementById('switches').innerHTML = SW.map(([k, t]) =>
+    `<div class="tg ${s[k] ? '' : 'off'}"><label for="sw-${k}">${t}</label><span class="st">${s[k] ? 'ZAP' : 'VYP'}</span><span class="switch"><input type="checkbox" id="sw-${k}" data-k="${k}" ${s[k] ? 'checked' : ''}><i></i></span></div>`).join('') +
+    `<div class="tg"><span>Riziko</span><div class="seg" role="group" aria-label="Úroveň rizika">${['low', 'medium', 'high'].map(r => `<button type="button" data-r="${r}" aria-pressed="${s.risk === r}">${{low: 'Low', medium: 'Medium', high: 'High'}[r]}</button>`).join('')}</div></div>`;
+  document.getElementById('status').textContent = s.auto ? b.status[0] : 'Bot je vypnutý.';
+}
+
+/* canvas s DPR */
+function fit(c) {
+  const d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight, x = c.getContext('2d');
+  if (c.width !== w * d || c.height !== h * d) { c.width = w * d; c.height = h * d; }
+  x.setTransform(d, 0, 0, d, 0, 0); return [x, w, h];
+}
+let hoverI = -1;
+function drawDay() {
+  const day = DAYS.find(x => x.d === state.day); if (!day) return;
+  const b = day.b, c = document.getElementById('dayc'), [ctx, w, h] = fit(c);
+  document.getElementById('dlabel').textContent = `${WD[wday(state.day)].toUpperCase()} ${czd(state.day)} · QQQ`;
+  const dt = TR.filter(t => t.d === state.day), ds = dt.reduce((s, t) => s + t.pnl, 0) / RATE;
+  const dsEl = document.getElementById('dsum'); dsEl.textContent = `${dt.length} obchodů · ${eurS(ds)}`; dsEl.className = 'sum num ' + (ds >= 0 ? 'pos' : 'neg');
+  const pad = {l: 8, r: 52, t: 26, b: 22};
+  const lo = Math.min(...b.map(x => x.l)), hi = Math.max(...b.map(x => x.h)), sp = hi - lo || 1;
+  const X = i => pad.l + (i + .5) / b.length * (w - pad.l - pad.r), Y = v => pad.t + (1 - (v - lo) / sp) * (h - pad.t - pad.b);
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.textBaseline = 'middle';
+  for (let k = 0; k <= 4; k++) { const v = lo + sp * k / 4, y = Y(v); ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); ctx.fillStyle = '#6f7891'; ctx.textAlign = 'left'; ctx.fillText(fmt(v, 2), w - pad.r + 6, y); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  b.forEach((x, i) => { if (x.m % 60 === 0) { ctx.fillStyle = '#6f7891'; ctx.fillText(hhmm(x.m), X(i), h - pad.b + 6); } });
+  // VWAP a EMA 21
+  [['vwap', 'rgba(255,209,102,.55)'], ['e21', 'rgba(185,139,255,.6)']].forEach(([k, col]) => { ctx.beginPath(); b.forEach((x, i) => i ? ctx.lineTo(X(i), Y(x[k])) : ctx.moveTo(X(i), Y(x[k]))); ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.setLineDash(k === 'vwap' ? [4, 3] : []); ctx.stroke(); ctx.setLineDash([]); });
+  // svíčky
+  const cw = Math.max(1.5, (w - pad.l - pad.r) / b.length * .62);
+  b.forEach((x, i) => { const up = x.c >= x.o; ctx.strokeStyle = ctx.fillStyle = up ? '#46e38a' : '#ff5c7a'; ctx.beginPath(); ctx.moveTo(X(i), Y(x.h)); ctx.lineTo(X(i), Y(x.l)); ctx.stroke(); ctx.fillRect(X(i) - cw / 2, Y(Math.max(x.o, x.c)), cw, Math.max(1, Math.abs(Y(x.o) - Y(x.c)))); });
+  // vstupy (šipky) a výstupy (tečky s P&L)
+  dt.forEach((t, k) => {
+    const col = COLOF[t.bot], xi = X(t.iIn), yi = t.dir > 0 ? Y(b[t.iIn].l) + 12 : Y(b[t.iIn].h) - 12;
+    ctx.fillStyle = col; ctx.beginPath();
+    if (t.dir > 0) { ctx.moveTo(xi, yi - 6); ctx.lineTo(xi - 5, yi + 3); ctx.lineTo(xi + 5, yi + 3); } else { ctx.moveTo(xi, yi + 6); ctx.lineTo(xi - 5, yi - 3); ctx.lineTo(xi + 5, yi - 3); }
+    ctx.fill();
+    const xo = X(t.iOut), yo = Y(t.x);
+    ctx.beginPath(); ctx.arc(xo, yo, 4, 0, 7); ctx.fillStyle = t.pnl >= 0 ? '#46e38a' : '#ff5c7a'; ctx.fill();
+    ctx.strokeStyle = col + '88'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(xi, Y(t.e)); ctx.lineTo(xo, yo); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '700 11px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = t.pnl >= 0 ? '#46e38a' : '#ff5c7a'; ctx.fillText(eurS(t.pnl / RATE), xo, yo - 7 - (k % 3) * 11);
+  });
+  if (hoverI >= 0 && hoverI < b.length) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(X(hoverI), pad.t); ctx.lineTo(X(hoverI), h - pad.b); ctx.stroke(); }
+}
+function drawCurve(byDay) {
+  const c = document.getElementById('curve'), [ctx, w, h] = fit(c), ds = DAYS.map(x => x.d);
+  let acc = 0; const pts = ds.map(d => acc += (byDay[d] || 0) / RATE);
+  const lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), sp = hi - lo || 1, pad = 10;
+  const X = i => pad + i / Math.max(1, ds.length - 1) * (w - 2 * pad), Y = v => pad + (1 - (v - lo) / sp) * (h - 2 * pad);
+  ctx.clearRect(0, 0, w, h);
+  const inP = new Set(periodDays());
+  ds.forEach((d, i) => { if (inP.has(d)) { ctx.fillStyle = 'rgba(255,209,102,.07)'; ctx.fillRect(X(i) - (w / ds.length) / 2, 0, w / ds.length, h); } });
+  ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(w - pad, Y(0)); ctx.stroke(); ctx.setLineDash([]);
+  const end = pts[pts.length - 1], col = end >= 0 ? '#46e38a' : '#ff5c7a';
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, col + '55'); g.addColorStop(1, col + '00');
+  ctx.beginPath(); pts.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.lineTo(X(pts.length - 1), Y(lo)); ctx.lineTo(X(0), Y(lo)); ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); pts.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
+  const cs = document.getElementById('csum'); cs.textContent = `${eurS(end)} za ${ds.length} dní (${pctS(end / state.cap, 1)})`; cs.className = 'sum num ' + (end >= 0 ? 'pos' : 'neg');
+}
+function renderCal(byDay) {
+  const m = state.month, [y, mo] = m.split('-').map(Number);
+  document.getElementById('mlabel').textContent = new Date(Date.UTC(y, mo - 1, 15)).toLocaleDateString('cs-CZ', {month: 'long', year: 'numeric', timeZone: 'UTC'}).toUpperCase();
+  const have = new Set(DAYS.map(x => x.d));
+  let html = ['PO', 'ÚT', 'ST', 'ČT', 'PÁ'].map(x => `<div class="hd">${x}</div>`).join('') + '<div class="hd w">TÝDEN</div>';
+  const first = new Date(Date.UTC(y, mo - 1, 1)), start = new Date(first); start.setUTCDate(1 - ((first.getUTCDay() + 6) % 7));
+  for (let wk = 0; wk < 6; wk++) {
+    let wsum = 0, any = false, row = '';
+    for (let k = 0; k < 7; k++) {
+      const t = new Date(start); t.setUTCDate(start.getUTCDate() + wk * 7 + k);
+      if (k > 4) continue;
+      const d = t.toISOString().slice(0, 10), inM = t.getUTCMonth() === mo - 1, v = byDay[d];
+      if (have.has(d) && inM) {
+        any = true; wsum += v || 0;
+        row += `<button type="button" class="day ${v > 0 ? 'g' : v < 0 ? 'r' : ''} ${d === state.day ? 'sel' : ''}" data-d="${d}"><small>${t.getUTCDate()}</small><span class="${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${v ? eurS(v / RATE) : '0 €'}</span></button>`;
+      } else row += `<div class="day empty"><small>${inM ? t.getUTCDate() : ''}</small></div>`;
+    }
+    if (!any) continue;
+    html += row + `<div class="wk"><small>Týden</small><span class="${wsum > 0 ? 'pos' : wsum < 0 ? 'neg' : ''}">${any ? eurS(wsum / RATE) : ''}</span></div>`;
+  }
+  document.getElementById('cal').innerHTML = html;
+}
+function renderTrades() {
+  const dt = TR.filter(t => t.d === state.day).reverse();
+  document.getElementById('tlabel').textContent = `OBCHODY · ${WD[wday(state.day)].toUpperCase()} ${czd(state.day)}`;
+  document.getElementById('trades').innerHTML = '<thead><tr><th>Čas</th><th>Bot</th><th>Obchod</th><th>Kusů</th><th>Vstup</th><th>Výstup</th><th>Výsledek</th></tr></thead><tbody>' +
+    (dt.map(t => `<tr><td>${hhmm(t.mIn)} → ${hhmm(t.mOut)}</td><td><span class="badge" style="--c:${COLOF[t.bot]}">${NAMEOF[t.bot]}</span></td><td class="${t.dir > 0 ? 'call' : 'put'}">${t.dir > 0 ? '▲ CALL' : '▼ PUT'}</td><td>${fmt(t.qty, 1)}</td><td>$${fmt(t.e, 2)}</td><td>$${fmt(t.x, 2)}</td><td class="${t.pnl >= 0 ? 'pos' : 'neg'}">${eurS(t.pnl / RATE)}</td></tr>`).join('') ||
+      '<tr><td colspan="7" style="color:var(--muted)">Ten den žádný bot neobchodoval.</td></tr>') + '</tbody>';
+}
+
+/* ---------- ovládání ---------- */
+document.getElementById('period').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.period = b.dataset.p; document.querySelectorAll('#period button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+document.getElementById('capseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.cap = +b.dataset.c; document.querySelectorAll('#capseg button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+document.addEventListener('click', e => {
+  const bt = e.target.closest('#bots .bot, #btabs button'); if (bt) { state.bot = bt.dataset.b; render(); return; }
+  const r = e.target.closest('#switches [data-r]'); if (r) { S[state.bot].risk = r.dataset.r; render(); return; }
+  const d = e.target.closest('#cal .day[data-d]'); if (d) { state.day = d.dataset.d; render(); }
+});
+document.getElementById('switches').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; S[state.bot][k] = e.target.checked ? 1 : 0; render(); document.getElementById('sw-' + k)?.focus(); });
+const step = dir => { const i = DAYS.findIndex(x => x.d === state.day) + dir; if (i >= 0 && i < DAYS.length) { state.day = DAYS[i].d; state.month = state.day.slice(0, 7); render(); } };
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('next').onclick = () => step(1);
+const mstep = dir => { const ms = [...new Set(DAYS.map(x => x.d.slice(0, 7)))], i = ms.indexOf(state.month) + dir; if (i >= 0 && i < ms.length) { state.month = ms[i]; render(); } };
+document.getElementById('mprev').onclick = () => mstep(-1);
+document.getElementById('mnext').onclick = () => mstep(1);
+const box = document.getElementById('daybox'), tip = document.getElementById('tip');
+box.addEventListener('pointermove', e => {
+  const day = DAYS.find(x => x.d === state.day), r = box.getBoundingClientRect(), b = day.b;
+  hoverI = Math.max(0, Math.min(b.length - 1, Math.floor((e.clientX - r.left - 8) / (r.width - 60) * b.length)));
+  const x = b[hoverI], t = TR.filter(t => t.d === state.day && t.iIn <= hoverI && t.iOut >= hoverI);
+  tip.innerHTML = `${hhmm(x.m)} · O ${fmt(x.o, 2)} H ${fmt(x.h, 2)} L ${fmt(x.l, 2)} C ${fmt(x.c, 2)}<br>VWAP ${fmt(x.vwap, 2)} · EMA21 ${fmt(x.e21, 2)}` + t.map(q => `<br><span style="color:${COLOF[q.bot]}">${NAMEOF[q.bot]} ${q.dir > 0 ? 'CALL' : 'PUT'} ${eurS(q.pnl / RATE)}</span>`).join('');
+  tip.style.opacity = 1; const tw = tip.offsetWidth, px = e.clientX - r.left;
+  tip.style.left = Math.min(Math.max(6, px + 14 + tw > r.width ? px - tw - 14 : px + 14), r.width - tw - 6) + 'px'; tip.style.top = '8px';
+  drawDay();
+});
+box.addEventListener('pointerleave', () => { hoverI = -1; tip.style.opacity = 0; drawDay(); });
+new ResizeObserver(() => { if (DAYS.length) { drawDay(); const byDay = {}; TR.forEach(t => byDay[t.d] = (byDay[t.d] || 0) + t.pnl); drawCurve(byDay); } }).observe(document.body);
+let si = 0;
+if (!RM) setInterval(() => { const b = BOTS.find(x => x.id === state.bot); if (S[b.id].auto) document.getElementById('status').textContent = b.status[++si % b.status.length]; }, 2600);
+
+/* ---------- start ---------- */
+fetch('bots.json', {cache: 'no-store'}).then(r => r.json()).then(J => {
+  RATE = J.eurusd || 1.08;
+  DAYS = prep(J.bars);
+  state.day = DAYS[DAYS.length - 1].d; state.month = state.day.slice(0, 7);
+  document.getElementById('ndays').textContent = DAYS.length;
+  render();
+  // skeptik: celé období, výchozí nastavení
+  const all = TR, sum = all.reduce((s, t) => s + t.pnl, 0) / RATE, wins = all.filter(t => t.pnl > 0).length;
+  const f = DAYS[0], l = DAYS[DAYS.length - 1], bh = l.b[l.b.length - 1].c / f.b[0].o - 1;
+  document.getElementById('skeplead').textContent = `Naše kopie botů s nastavením z videa (Medium, bez páky) za ${DAYS.length} obchodních dní od ${czd(f.d)}: ${eurS(sum)} na 10 000 €, ${all.length} obchodů, ${all.length ? fmt(wins / all.length * 100) : 0} % výher. Prosté držení QQQ: ${pctS(bh)}. Přepínači nahoře si ověř, co který filtr dělá.`;
+  document.getElementById('vs').innerHTML = [
+    ['Video: týden', '+$26 364', 'pos', 'opce, tvrzení autora'],
+    [`Kopie: ${DAYS.length} dní`, eurS(sum), sum >= 0 ? 'pos' : 'neg', 'akcie bez páky, 10 000 €'],
+    ['Výhry ve videu', '79 %', '', '131 ze 165 obchodů'],
+    ['Výhry v kopii', (all.length ? fmt(wins / all.length * 100) : 0) + ' %', '', `${wins} z ${all.length} obchodů`]
+  ].map(([a, b, c, d]) => `<div class="claim"><span>${a}</span><b class="${c}">${b}</b><span>${d}</span></div>`).join('');
+}).catch(err => { document.getElementById('status').textContent = 'Data se nenačetla: ' + err.message; });
+</script>
+<a id="hub-back" href="/kvanta/" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:7px 13px;border-radius:999px;background:rgba(17,17,24,.88);color:#fff;font:600 13px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.3)">← Trading · Kvanta</a></body>
+</html>

@@ -1,3 +1,5 @@
 tests/shots/
 .env
 __pycache__/
+kronos/Kronos/
+kronos/forecast.png

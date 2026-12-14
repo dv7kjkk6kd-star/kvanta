@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratoř strategií — Kvanta</title>
+<meta name="description" content="Všechny moje testy obchodních strategií na jednom místě: robot, Strategy Lab, Trader lab a boti z videa.">
+<meta name="theme-color" content="#0b1446">
+<meta property="og:description" content="Všechny moje testy obchodních strategií na jednom místě: robot, Strategy Lab, Trader lab a boti z videa."><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Laboratoř strategií — Kvanta"><meta property="og:image" content="https://dv7kjkk6kd-star.github.io/kvanta/og.jpg">
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="icon" type="image/svg+xml" href="../icon.svg"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=tanker@400&f[]=satoshi@500,700,900&f[]=azeret-mono@500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Přeskočit na obsah</a>
+<div id="progress" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div><canvas id="confetti" aria-hidden="true"></canvas>
+<header class="top"><div class="wrap"><div class="bar">
+  <a class="logo" href="../" aria-label="Kvanta, úvod"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c8ff3d"/><path d="M6 22l6-7 5 4 9-11" stroke="#0b1446" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Kvanta</a>
+  <nav id="nav" aria-label="Stránky"><a href="../robot/">Robot</a><a href="./" aria-current="page">Laboratoř</a><a href="../kronos/">Kronos</a><a href="../kopirovani/">Kopírovat</a><a href="../riziko/">Riziko</a><a href="../makro/">Makro</a><a href="../terminal/">Terminál</a></nav>
+  <button class="theme" type="button" aria-label="Přepnout motiv">🌙</button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+</div></div></header>
+
+<main id="main">
+<section class="hero" style="min-height:60vh">
+  <canvas id="shader" class="bg" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="proj" style="--c:var(--lime)"><span class="no">⚗️</span><div><h1 class="split" data-auto style="font-size:clamp(64px,10vw,150px)">Laboratoř</h1><small style="color:#c9d0ff">VŠECHNY TESTY STRATEGIÍ NA JEDNOM MÍSTĚ</small></div></div>
+    <p class="lead reveal" style="margin-top:26px">Čtyři laboratoře, jedna otázka: <b style="color:var(--lime)">vydělala by strategie víc než „kup a drž“?</b> Každá testuje jinak: rychlá hračka, živá evoluce, dlouhá historie a intradenní boti.</p>
+  </div>
+</section>
+<section class="s-cream" id="kapitoly">
+  <div class="wrap">
+    <div class="bento">
+      <a class="card wide c-lime tilt reveal" href="../robot/"><span class="idx">01</span><div class="emo" aria-hidden="true">🤖</div><h3>Robot</h3><p>Dva průměry na 400 dnech skutečného Bitcoinu. Porazí „kup a drž“? (24 strategií je v terminálu.)</p><span class="go">Otestovat <span aria-hidden="true">→</span></span></a>
+      <a class="card wide c-blue tilt reveal" href="../strategy-lab/"><span class="idx">02</span><div class="emo" aria-hidden="true">🧬</div><h3>Strategy Lab</h3><p>32 strategií obchoduje Nasdaq po minutách na papíře, samy se hodnotí a vyvíjejí. Data se obnovují každých 15 minut.</p><span class="go">Spustit <span aria-hidden="true">→</span></span></a>
+      <a class="card wide c-coral tilt reveal" href="../trader-lab/"><span class="idx">03</span><div class="emo" aria-hidden="true">🧪</div><h3>Trader lab</h3><p>Strategie napříč akciemi, dluhopisy, zlatem, komoditami a kryptem od roku 2007, poctivě mimo vzorek. Prop výzva a signál.</p><span class="go">Prohlédnout <span aria-hidden="true">→</span></span></a>
+      <a class="card wide c-mint tilt reveal" href="../trader-lab/boti.html"><span class="idx">04</span><div class="emo" aria-hidden="true">📺</div><h3>Boti z videa</h3><p>Tři intradenní boti na QQQ na skutečných 5minutových svíčkách.</p><span class="go">Pustit <span aria-hidden="true">→</span></span></a>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><p class="disc">Všechno je papírové obchodování a vzdělávací projekt, ne investiční doporučení. Minulé výsledky nezaručují budoucí.</p></div><div class="wordmark" aria-hidden="true">LAB</div></footer>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

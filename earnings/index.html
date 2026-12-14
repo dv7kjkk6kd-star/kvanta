@@ -1,0 +1,857 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Earnings Call Analyzer</title><meta name="description" content="5 AI finance projektů pro studenta: Earnings Call Analyzer, Portfolio Rebalancer, Fraud Detector, Copy Trader a Copy Traders. Živé grafy, nástroje a prompty."><meta name="theme-color" content="#0a1440"><meta property="og:type" content="website"><meta property="og:title" content="Earnings Call Analyzer"><meta property="og:description" content="5 AI finance projektů pro studenta: Earnings Call Analyzer, Portfolio Rebalancer, Fraud Detector, Copy Trader a Copy Traders. Živé grafy, nástroje a prompty."><meta property="og:url" content="https://dv7kjkk6kd-star.github.io/fin-agent/out/earnings.html"><meta property="og:image" content="https://dv7kjkk6kd-star.github.io/fin-agent/out/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="/fin-agent/out/favicon.png"><link rel="icon" type="image/svg+xml" href="/fin-agent/out/icon.svg"><link rel="apple-touch-icon" href="/fin-agent/out/apple-touch-icon.png"><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><link rel="preconnect" href="https://api.fontshare.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet"><link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>/* VOICE: a finance student's portfolio of three AI projects, told like the reel: calm white stage, dark terminals, crisp reports
+   IDEA: each page behaves like a desk of app windows (terminal, Excel, PDF) that an AI agent just produced
+   PICTURE: real working windows: live charts, a rebalance terminal with BUY/SELL, a forensic ledger under a magnifier
+   COLOUR and TYPE: off-white stage, near-black terminals, Excel green, crimson flags, highlighter yellow; Plus Jakarta Sans + JetBrains Mono
+   LAYOUT: caption line, window, numbered title with underline, then the tools, then the agent run and its prompt */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f3f1,#0d0e10);--ink:light-dark(#151515,#ececec);--muted:light-dark(#8b8b88,#8e9197);
+  --soft:light-dark(#b9b9b5,#5b5e64);--line:light-dark(#e2e2de,#24262b);--card:light-dark(#ffffff,#16171a);
+  --hl:#ffe45c;--hlb:#c9a800;--green:#1d7a3b;--green2:#2e9d52;--red:#c8102e;--orange:#d9822b;
+  --term:#1c1c1e;--term2:#252527;--termline:#5a4636;--amber:#f5a524;--cyan:#57f0ff;
+  --sans:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:240px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 15px var(--mono);margin-right:auto;min-height:44px}
+.brand svg{width:30px;height:auto}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px;color:var(--muted);white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--line)}
+.nav a[aria-current=page]{color:var(--ink);background:var(--card);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.nav b{font-weight:800;margin-right:4px}
+
+/* reel-style caption line */
+.caption{text-align:center;font-weight:600;font-size:clamp(26px,4.4vw,44px);line-height:1.15;color:var(--soft);
+  letter-spacing:-.01em;margin:0 auto 28px;max-width:900px;text-wrap:balance}
+.caption .k{color:var(--ink)}
+.hl{position:relative;display:inline-block;color:#151515;background:#fff3a6;padding:0 .18em;border:2px solid var(--hlb);border-radius:3px;line-height:1.1}
+.hl::before,.hl::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--hl);border:2px solid var(--hlb)}
+.hl::before{left:-6px;top:-6px}.hl::after{right:-6px;bottom:-6px}
+
+/* project title under a window, like the reel */
+.ptitle{text-align:center;margin:30px 0 8px}
+.ptitle h1{margin:0;font-size:clamp(34px,5.4vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.ptitle h1 span{color:var(--c)}
+.ptitle .sub{font:500 14px var(--mono);letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.ptitle .bar{width:72px;height:4px;border-radius:2px;background:var(--c);margin:16px auto 0}
+.lead{max-width:680px;margin:18px auto 0;text-align:center;color:var(--muted);font-size:17px;text-wrap:pretty}
+
+/* windows */
+.win{border-radius:14px;overflow:hidden;background:var(--term);color:#e8e8e8;
+  box-shadow:0 30px 60px -28px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.08)}
+.win-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#2a2a2c;position:relative;min-height:40px}
+.win-bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57;flex:none}
+.win-bar i:nth-child(2){background:#febc2e}.win-bar i:nth-child(3){background:#28c840}
+.win-bar .t{position:absolute;left:84px;right:84px;text-align:center;font:13px var(--mono);color:#a2a2a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win.light{background:#fff;color:#151515}
+.win.light .win-bar{background:#e9e9ec}.win.light .win-bar .t{color:#55575c}
+.win.xl .win-bar{background:#1f7a3b}.win.xl .win-bar .t{color:#fff;font-family:var(--sans);font-weight:600}
+
+/* terminal */
+.term{font:14px/1.6 var(--mono);padding:18px clamp(12px,2.2vw,22px) 22px;color:#e6e6e6}
+.welcome{position:relative;border:1px dashed #8a6a4c;border-radius:6px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:8px}
+.welcome>.lbl{position:absolute;top:-11px;left:18px;background:var(--term);padding:0 8px;color:var(--amber);font-size:13px}
+.welcome .l{padding:22px 16px 18px;text-align:center;border-right:1px dashed #8a6a4c;display:flex;flex-direction:column;align-items:center;gap:10px}
+.welcome .l b{font-weight:700;color:#fff}
+.welcome .l .robot{width:min(130px,40%);height:auto}
+.welcome .l small{color:#8e8e92;font-size:13px;line-height:1.45}
+.welcome .r{padding:18px 18px;font-size:13.5px}
+.welcome .r h4{margin:0 0 4px;color:var(--amber);font-weight:500;font-size:13.5px}
+.welcome .r h4+div{margin-bottom:14px}
+.welcome .r .row{display:flex;gap:12px}.welcome .r .row span:first-child{color:#cfcfd3;min-width:5.2em}
+.welcome .r .dim{color:#7c7c80}
+.welcome .r a{color:#fff;text-decoration:none}.welcome .r a:hover{color:var(--amber);text-decoration:underline}
+@media(max-width:640px){.welcome{grid-template-columns:1fr}.welcome .l{border-right:0;border-bottom:1px dashed #8a6a4c}}
+.tline{margin-top:16px;white-space:pre-wrap;word-break:break-word}
+.tline .p{color:var(--amber)}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:#e6e6e6;vertical-align:-.18em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.steps{margin-top:12px}
+.step{display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateY(4px);transition:.3s}
+.step.on{opacity:1;transform:none}
+.step::before{content:"";width:9px;height:9px;border-radius:50%;background:#e07a5f;flex:none;margin-top:.55em}
+.step.done::before{background:#3ddc84}
+.step .sub{color:#8e8e92;display:block}
+.step u{text-decoration:underline;text-underline-offset:3px}
+.pbar{display:flex;align-items:center;gap:4px 10px;margin-top:4px;flex-wrap:wrap}
+.pbar .tr{flex:none;width:min(240px,46vw);height:10px;background:#333;border-radius:2px;overflow:hidden}
+.pbar .tr i{display:block;height:100%;width:0;background:#3ddc84;transition:width .9s ease}
+.pbar em{font-style:normal;color:#3ddc84}
+
+/* agent section: terminal + prompt card */
+.agent{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.agent{grid-template-columns:1fr}}
+.pcard{background:#fff;color:#1a1a1a;border-radius:10px;overflow:hidden;box-shadow:0 24px 50px -26px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
+.pcard header{background:#c8102e;color:#fff;display:flex;justify-content:space-between;gap:10px;padding:10px 16px;font:700 12.5px var(--mono)}
+.pcard header span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .body{padding:18px 18px 16px}
+.pcard h3{margin:0;font-size:21px;letter-spacing:-.01em}
+.pcard .tag{font:700 11px var(--mono);letter-spacing:.2em;color:#c8102e;margin:4px 0 12px}
+.pcard p{font-size:13.5px;line-height:1.55;margin:0 0 14px;text-align:justify;hyphens:auto;color:#333}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;
+  font-weight:700;font-size:15px;background:#151515;color:#fff;text-decoration:none}
+.btn:hover{filter:brightness(1.15)}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.small{min-height:40px;font-size:14px;padding:0 14px}
+.pcard .btn{width:100%}
+.pcard .ptxt{white-space:pre-line;font:12.5px/1.6 var(--mono);color:#2b2b2b;max-height:360px;overflow:auto;margin:0 0 14px;background:#f6f6f4;padding:12px 14px;border-radius:6px}
+.cv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.cv article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cv h3{margin:0 0 8px;font-size:16px}
+.cv p{margin:0 0 12px;font-size:15.5px}
+@media(max-width:760px){.cv{grid-template-columns:1fr}}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.sec-h h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.sec-h p{margin:0;color:var(--muted);max-width:560px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+
+/* inputs */
+input[type=number],input[type=text],textarea,select{font:16px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{font:14px/1.5 var(--mono);min-height:180px;resize:vertical}
+label{font-size:14px;font-weight:600}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+footer.foot{padding:28px max(5vw,16px) 40px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+footer.foot a{font-weight:600}
+
+/* robot animations */
+.robot .bulb{animation:pulse 1.4s ease-in-out infinite}
+.robot .bob{animation:bob 1.8s steps(1) infinite}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes bob{50%{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
+  .win-bar .t{left:72px;right:12px;text-align:right}}
+/* ================= vrstva efektů (web-z-inspirace) =================
+   PALETA: smaragdová #00c27a + elektrická modř #2f5bff + limetka #c8ff3d + jantar #ffb020 na krémové #fbf5e6 a hlubokém navy #0a1440
+   PÍSMO: Clash Display (nadpisy) + Satoshi (text) z Fontshare, JetBrains Mono v terminálech */
+:root{--cream:#fbf5e6;--navy:#0a1440;--navy2:#13226b;--em:#00c27a;--blue:#2f5bff;--lime:#c8ff3d;--amb:#ffb020;--coral:#ff5a5f;
+  --bg:light-dark(#fbf5e6,#070d2b);--card:light-dark(#ffffff,#101a4a);--line:light-dark(#e8e0cb,#1f2c66);--muted:light-dark(#6f6a5c,#9aa6d6);--soft:light-dark(#a39d8a,#5c6aa6);
+  --s1:light-dark(#e2f7ea,#0b2338);--s2:light-dark(#e7ecff,#0f1a52);
+  --display:'Clash Display','Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;
+  --sans:'Satoshi','Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --bounce:cubic-bezier(.34,1.56,.64,1)}
+@property --ba{syntax:'<angle>';inherits:false;initial-value:0deg}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.22s ease both vtOut}
+::view-transition-new(root){animation:.38s ease both vtIn}
+@keyframes vtOut{to{opacity:0;transform:translateY(-12px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(16px)}}
+h1,h2,h3,.caption,.ptitle h1,.sec-h h2{font-family:var(--display);font-weight:600;letter-spacing:-.015em}
+p,li{text-wrap:pretty}h1,h2,h3{text-wrap:balance}
+::selection{background:var(--lime);color:#0a1440}
+
+/* overlaye */
+#progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:70;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--em),var(--lime),var(--amb),var(--blue))}
+#glow{position:fixed;left:0;top:0;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;pointer-events:none;z-index:45;background:radial-gradient(circle,rgba(0,194,122,.20),rgba(47,91,255,.12) 45%,transparent 70%);opacity:0;transition:opacity .4s}
+:root[data-theme=light] #glow,:root:not([data-theme]) #glow{mix-blend-mode:multiply}
+:root[data-theme=dark] #glow{mix-blend-mode:screen}
+body:hover #glow{opacity:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+
+/* horní lišta */
+.topbar{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.brand{font-family:var(--display);font-size:18px;font-weight:600}
+.nav a{transition:transform .35s var(--bounce),background .2s,color .2s}
+.nav a:hover{transform:translateY(-2px)}
+.nav a[aria-current=page]{background:var(--navy);color:#fff;box-shadow:0 6px 18px -8px rgba(10,20,64,.6)}
+:root[data-theme=dark] .nav a[aria-current=page]{background:var(--lime);color:#0a1440}
+.tb-actions{display:flex;gap:8px;align-items:center}
+.tgl{position:relative;width:64px;height:36px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(90deg,#ffe58a,#ffb020);padding:0;overflow:hidden;transition:background .5s}
+.tgl i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .55s var(--bounce),background .4s;display:grid;place-items:center;font-style:normal;font-size:15px}
+.tgl i::after{content:"☀️"}
+:root[data-theme=dark] .tgl{background:linear-gradient(90deg,#13226b,#2f5bff)}
+:root[data-theme=dark] .tgl i{transform:translateX(28px) rotate(360deg);background:#0a1440}
+:root[data-theme=dark] .tgl i::after{content:"🌙"}
+.tgl b{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;transition:opacity .4s}
+:root[data-theme=dark] .tgl b{opacity:.9}
+.menu-btn{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;place-items:center}
+@media(max-width:1020px){.menu-btn{display:grid}.nav{display:none;width:100%;flex-direction:column}.nav.open{display:flex}}
+
+/* tlačítka: magnet + vlna + bouncy */
+.btn{position:relative;overflow:hidden;isolation:isolate;border-radius:999px;transition:transform .35s var(--bounce),box-shadow .3s,filter .2s;font-family:var(--sans)}
+.btn.lime{background:var(--lime);color:#0a1440;box-shadow:0 0 0 0 rgba(200,255,61,.6),0 10px 30px -10px rgba(200,255,61,.8)}
+.btn.lime:hover{box-shadow:0 0 0 6px rgba(200,255,61,.25),0 14px 40px -10px rgba(200,255,61,.9)}
+.btn.em{background:var(--em);color:#04210f}
+.btn.ghost-w{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35);backdrop-filter:blur(6px)}
+.btn:active{transform:scale(.96)}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none;z-index:-1}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+
+/* kawai: Blur In, Slot Drop, Binary Decode, Tracking Expand, Springy */
+.split .w,.slotin .w,.springy .w{display:inline-block;white-space:nowrap}
+.split .c{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(.3em) scale(1.1)}
+.split.go .c{animation:blurIn .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*26ms)}
+@keyframes blurIn{to{opacity:1;filter:blur(0);transform:none}}
+.slotin .c{display:inline-block;opacity:0}
+.slotin.go .c{animation:slot .6s var(--bounce) forwards;animation-delay:calc(var(--i)*32ms)}
+@keyframes slot{from{transform:translateY(-.8em) scaleY(1.3);opacity:0;filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 13px var(--sans);letter-spacing:.16em;text-transform:uppercase;animation:track 1.1s cubic-bezier(.2,.7,.2,1) both}
+.eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:pulse 1.6s ease-in-out infinite}
+@keyframes track{from{letter-spacing:-.3em;opacity:0;filter:blur(6px)}}
+.springy .c{display:inline-block;transition:transform .45s var(--bounce)}
+.springy .c:hover{transform:translateY(-.18em) scale(1.12) rotate(-4deg)}
+
+/* reveal: přepis pohybu na bouncy */
+.reveal{transition:opacity .7s ease,transform .8s var(--bounce)}
+
+/* 3D tilt + spotlight + border-beam */
+.tilt{transform-style:preserve-3d;will-change:transform}
+.spot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;transition:opacity .3s;background:radial-gradient(380px circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.28),transparent 45%)}
+.spot:hover::before{opacity:1}
+.beam::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ba),transparent 0 70%,var(--lime) 82%,#fff 88%,var(--em) 93%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:orbit 3.6s linear infinite;pointer-events:none;opacity:0;transition:opacity .4s;z-index:3}
+.beam:hover::after{opacity:1}
+@keyframes orbit{to{--ba:360deg}}
+
+/* parallax bloby */
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:0;will-change:transform}
+
+/* barevné střídání sekcí na podstránkách */
+main>section.band{position:relative}
+main>section.band:nth-of-type(3n+2){background:var(--s1)}
+main>section.band:nth-of-type(3n){background:var(--s2)}
+main>section.band:nth-of-type(n+2){padding-top:clamp(36px,5vw,72px)!important}
+
+/* wow pás pod oknem na podstránkách */
+.ptitle{position:relative;isolation:isolate;padding:28px 0 10px}
+.ptitle .wow{display:block;width:100%;height:clamp(180px,20vw,240px);margin:22px 0 0;border-radius:28px;background:radial-gradient(60% 90% at 50% 50%,color-mix(in srgb,var(--em) 14%,transparent),transparent 75%)}
+.ptitle h1{font-size:clamp(40px,6vw,72px)}
+.ptitle .hint{display:block;font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+
+/* Další: X → karta + pager */
+.nextwrap{padding:clamp(40px,6vw,80px) max(5vw,16px) 20px;background:var(--bg)}
+.next{display:block;max-width:1240px;margin:0 auto;text-decoration:none;color:#fff;border-radius:36px;padding:clamp(28px,5vw,56px);background:linear-gradient(120deg,var(--em),var(--blue) 60%,#6b3cff);position:relative;overflow:hidden;transition:transform .5s var(--bounce)}
+.next:hover{transform:translateY(-6px) rotate(-.4deg)}
+.next small{font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.next b{display:block;font:600 clamp(40px,7vw,92px)/1 var(--display);margin:10px 0;letter-spacing:-.02em}
+.next p{max-width:560px;opacity:.9;margin:0}
+.next .arrow{position:absolute;right:clamp(20px,4vw,50px);bottom:clamp(20px,4vw,40px);font-size:clamp(40px,6vw,80px);transition:transform .5s var(--bounce)}
+.next:hover .arrow{transform:translateX(12px)}
+.next .dots{position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,var(--lime),transparent 65%);opacity:.5}
+.pager{display:flex;align-items:center;justify-content:center;gap:18px;padding:26px 0 0;font:600 15px var(--display);color:var(--muted)}
+.pager a{min-width:48px;height:48px;border-radius:999px;display:grid;place-items:center;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:var(--card);transition:transform .35s var(--bounce)}
+.pager a:hover{transform:scale(1.12)}
+.pager .home{padding:0 18px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.pager b{color:var(--em)}
+.pager kbd{font:12px var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+
+/* patička: wordmark se světlem pod myší */
+footer.foot{position:relative;overflow:hidden;background:var(--navy);color:#9aa6d6;border-top:0;padding-bottom:0}
+footer.foot a{color:var(--lime)}
+.wordmark{font:600 clamp(60px,16vw,250px)/.8 var(--display);text-align:center;white-space:nowrap;letter-spacing:-.03em;margin-top:26px;user-select:none;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.14);
+  background:radial-gradient(340px circle at var(--x,50%) var(--y,50%),var(--lime),var(--em) 35%,rgba(47,91,255,.45) 60%,transparent 75%);-webkit-background-clip:text;background-clip:text;transform:translateY(14%)}
+
+@media(prefers-reduced-motion:reduce){.split .c,.slotin .c{opacity:1;filter:none;transform:none}}
+
+/* CALLSCORE terminal */
+.cs{background:#0e0f11;font:13px/1.45 var(--mono);color:#d8d8dc;padding:16px clamp(10px,2vw,20px) 18px}
+.cs-h{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:2px 2px 14px}
+.cs-h b{color:#f0a04b;font-weight:700;letter-spacing:.04em}.cs-h span{color:#fff;letter-spacing:.04em}
+.cs-h .live{margin-left:auto;color:#3ddc84}.cs-h .live::before{content:"● "}.cs-h .q{color:#8b8b90}
+.panel{border:1px solid #2a2b30;background:#121317;border-radius:3px;padding:12px 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis .panel small{display:block;color:#8b8b90;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.kpis .panel strong{display:block;font-size:clamp(26px,3.4vw,38px);font-weight:500;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.ptl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:#f0a04b;font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.ptl .lg{margin-left:auto;display:flex;gap:14px;color:#cfd0d4}.ptl .lg i{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:0}
+.cs .fig{min-height:250px}
+.cs table{width:100%;border-collapse:collapse;min-width:620px}
+.cs th{color:#8b8b90;font-weight:400;font-size:11.5px;text-align:left;padding:8px 8px;letter-spacing:.05em;text-transform:uppercase}
+.cs td{padding:7px 8px;border-top:1px solid #1f2024;white-space:nowrap}
+.cs tbody tr{cursor:pointer}.cs tbody tr:hover{background:#17181d}.cs tbody tr.sel{background:#1b1d24;box-shadow:inset 3px 0 0 #f0a04b}
+.cs td:first-child{color:#f0a04b}
+.tone{display:block;width:100%;max-width:200px;height:9px;background:#34353b}.tone i{display:block;height:100%;background:#3ddc84}
+.gR{color:#3ddc84}.gH{color:#f5c84b}.gL{color:#ff3b5c}.gN{color:#8b8b90}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-grid{grid-template-columns:1fr}}
+
+/* analyzer */
+.an{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.an{grid-template-columns:1fr}}
+.an form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px}
+.an .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.an .btns{display:flex;gap:10px;flex-wrap:wrap}
+.res{background:#0e0f11;color:#e6e6e6;border-radius:16px;padding:20px;font-family:var(--mono);min-height:100%}
+.res .big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.res .big strong{font-size:clamp(56px,8vw,84px);line-height:1;font-weight:500}
+.res .big span{color:#9a9aa0}
+.res .verdict{font-family:var(--sans);font-size:18px;font-weight:700;margin:8px 0 14px}
+.res .stack3{display:flex;height:12px;border-radius:2px;overflow:hidden;margin:6px 0 4px}
+.res .stack3 i:nth-child(1){background:#3ddc84}.res .stack3 i:nth-child(2){background:#6b6c72}.res .stack3 i:nth-child(3){background:#ff3b5c}
+.res .grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.res .grid4 div{border:1px solid #2a2b30;padding:10px;border-radius:4px}
+.res .grid4 small{display:block;color:#8b8b90;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.res .grid4 b{font-size:22px;font-weight:500}
+.res ol{margin:6px 0 0;padding-left:20px;font-family:var(--sans);font-size:14px;color:#cfd0d4}
+.res li{margin-bottom:8px}
+.res mark{background:rgba(255,59,92,.22);color:#ff8aa0;padding:0 2px;border-radius:2px}
+.res .empty{color:#8b8b90;font-family:var(--sans)}
+.res h4{margin:16px 0 4px;font:600 12px var(--mono);color:#f0a04b;text-transform:uppercase;letter-spacing:.06em}
+
+/* excel */
+.ribbon{background:#fff;border-bottom:1px solid #dcdcdc;display:flex;gap:4px;padding:0 10px;overflow-x:auto;font-size:13px}
+.ribbon span{flex:none;padding:8px 10px;white-space:nowrap;color:#333}.ribbon span:first-child{color:#1d7a3b;font-weight:700;box-shadow:inset 0 -3px 0 #1d7a3b}
+.fbar{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #dcdcdc;background:#fafafa;font-size:13px}
+.fbar .nb{width:70px;border:1px solid #d0d0d0;background:#fff;padding:3px 6px;font-family:var(--mono)}
+.fbar i{color:#777;font-family:serif;font-style:italic}.fbar .fx{font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheetwrap{overflow-x:auto;background:#fff}
+.sheet{--rh:36px;--gw:40px;position:relative;display:grid;grid-template-columns:var(--gw) repeat(7,minmax(112px,1fr));grid-auto-rows:var(--rh);min-width:830px;color:#151515;
+  background-image:linear-gradient(#e7e7e7 1px,transparent 1px),linear-gradient(90deg,#e7e7e7 1px,transparent 1px);
+  background-size:100% var(--rh),calc((100% - var(--gw))/7) 100%;background-position:0 calc(var(--rh) - 1px),var(--gw) 0;cursor:cell}
+.colh{display:contents}
+.colh div,.rn{background:#f3f3f3;color:#6b6b6b;font-size:12px;display:grid;place-items:center;border-right:1px solid #dedede;border-bottom:1px solid #dedede}
+.rn{grid-column:1}
+.blk{background:#fff;position:relative;z-index:1}
+.s-title{grid-column:2/9;display:flex;align-items:end;padding:0 14px 4px;font-size:26px;font-weight:800;letter-spacing:-.02em;background:transparent}
+.s-sub{grid-column:2/9;padding:6px 14px;font-size:13px;color:#666;background:transparent}
+.s-kpi{grid-column:2/9;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:4px 10px;background:#fff}
+.s-kpi div{background:#f6f6f6;border:1px solid #e1e1e1;border-radius:3px;padding:6px 12px;font-family:var(--mono)}
+.s-kpi small{display:block;font-size:10.5px;color:#777;letter-spacing:.08em;text-transform:uppercase}
+.s-kpi b{font-size:26px;font-weight:500;line-height:1.15}
+.th{background:#1d7a3b;color:#fff;font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;padding:0 12px;z-index:1}
+.td{display:flex;align-items:center;padding:0 12px;font:13px var(--mono);z-index:1;white-space:nowrap;pointer-events:none}
+.td .sb{display:inline-block;padding:4px 8px;border-radius:2px}
+.sb.g{background:#cfe8d6}.sb.r{background:#f6c9d3}
+.up{color:#1d7a3b}.dn{color:#b0123a}
+.s-chart{background:#fff;border:1px solid #e1e1e1;margin:6px;padding:10px 12px;display:flex;flex-direction:column;z-index:1}
+.s-chart h5{margin:0;font-size:13px;font-weight:700}
+.s-chart .lgd{font:11px var(--mono);color:#555;display:flex;gap:12px;margin-top:2px}.s-chart .lgd i{display:inline-block;width:8px;height:8px;margin-right:5px}
+.s-chart .fig{flex:1;min-height:0}
+.sel-box{position:absolute;border:2px solid #1d7a3b;pointer-events:none;z-index:3;display:none}
+.tabs{display:flex;gap:2px;background:#f3f3f3;border-top:1px solid #dcdcdc;padding:0 8px;font-size:13px}
+.tabs span{padding:8px 14px;color:#555}.tabs span:first-child{background:#fff;color:#1d7a3b;font-weight:700;box-shadow:inset 0 -2px 0 #1d7a3b}
+</style></head><body data-page="earnings">
+<header class="topbar"><a class="brand" href="/fin-agent/" aria-label="fin-agent – rozcestník"><span class="brand-bot"></span>fin-agent</a><nav class="nav" id="nav" aria-label="Projekty"><a href="/fin-agent/">Rozcestník</a><a href="/kvanta/earnings/" aria-current=page><b>1</b>Earnings Call</a><a href="/investi-n-stit/rebalancer/"><b>2</b>Portfolio</a><a href="/radce/podvody/"><b>3</b>Fraud Detector</a><a href="/kvanta/copy-trader/"><b>4</b>Copy Trader</a><a href="/kvanta/krypto-trader/"><b>5</b>Copy Traders</a></nav><div class="tb-actions"><button class="tgl" id="tgl" type="button" aria-pressed="false" aria-label="Přepnout tmavý režim"><b style="left:12px;top:8px"></b><b style="left:20px;top:20px"></b><b style="left:9px;top:23px"></b><i></i></button><button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button></div></header>
+<main>
+<section class="band" style="padding-bottom:20px">
+  <div class="wrap">
+    <p class="caption">Firmy pořádají earnings cally, aby investorům řekly, jak se jim <span class="hl">daří</span></p>
+    <div class="win reveal in"><div class="win-bar"><i></i><i></i><i></i><span class="t">callscore — quant@desk — 120×40</span></div>
+      <div class="cs">
+        <div class="cs-h"><b>CALLSCORE</b><span>EARNINGS CALL ANALYZER</span><em class="live" style="font-style:normal">LIVE</em><em class="q" style="font-style:normal">Q3 2026</em></div>
+        <div class="kpis">
+          <div class="panel"><small>Sentiment · <span id="kT">ALPH</span></small><strong id="k1">–</strong></div>
+          <div class="panel"><small>Hedge slova</small><strong id="k2" style="color:#f5c84b">–</strong></div>
+          <div class="panel"><small>Q&amp;A obrana</small><strong id="k3" style="color:#57e3f0">–</strong></div>
+          <div class="panel"><small>Pohyb za 5 dní</small><strong id="k4">–</strong></div>
+        </div>
+        <div class="cs-grid">
+          <div class="panel"><div class="ptl">Sentiment vs cena · live<span class="lg"><span><i style="background:#57e3f0"></i>Sentiment</span><span><i style="background:#f0a04b"></i>Cena</span></span></div><div class="fig" id="live"></div></div>
+          <div class="panel"><div class="ptl">Skóre callů</div><div class="fig" id="bars"></div></div>
+        </div>
+        <div class="panel scroll" style="margin-top:10px;padding:4px 6px">
+          <table><thead><tr><th>Ticker</th><th>Kvartál</th><th>Skóre</th><th>Tón</th><th>Hedge</th><th>Výhled</th><th style="text-align:right">5D pohyb</th></tr></thead><tbody id="csRows"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="ptitle" style="--c:var(--green2)"><h1><span>1.</span> Earnings Call Analyzer</h1><div class="sub">Tón · sentiment · výhled</div><div class="bar"></div></div>
+    <p class="lead">Zní management sebevědomě, nebo nervózně? Každý přepis dostane skóre 0–10, spočítají se vyhýbavá slova a uvidíš, jestli nervózní tón předpověděl pokles akcie. Klikni na řádek tabulky.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-an">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-an">Analyzuj vlastní přepis</h2><p>Vlož text earnings callu (nejlépe anglicky). Výpočet běží přímo ve stránce, nic se nikam neposílá.</p></div>
+    <div class="an">
+      <form id="anForm">
+        <div class="two"><div><label for="tk">Ticker</label><input id="tk" type="text" value="NOVA" maxlength="6" autocomplete="off"></div>
+          <div><label for="qq">Kvartál</label><input id="qq" type="text" value="Q3'26" maxlength="8" autocomplete="off"></div></div>
+        <div><label for="tx">Přepis callu</label><textarea id="tx" placeholder="Vlož sem úvodní slovo managementu i část s dotazy analytiků…"></textarea></div>
+        <div class="btns"><button class="btn" type="submit">Analyzovat</button><button class="btn ghost" type="button" id="sample">Vložit ukázku</button><button class="btn ghost" type="button" id="addRow" disabled>Přidat do reportu</button></div>
+        <p class="note" style="margin:0">Skóre počítá slovník opatrných a pozitivních výrazů, změnu výhledu a vyhýbavé odpovědi v Q&amp;A. AI agent s promptem níž to udělá jemněji.</p>
+      </form>
+      <div class="res" id="res" aria-live="polite"><p class="empty">Výsledek se objeví tady. Zkus „Vložit ukázku“ a „Analyzovat“.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-xl" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-xl">Report, který agent uloží do Excelu</h2><p>Klikni do libovolné buňky, nahoře uvidíš její vzorec.</p></div>
+    <div class="win light xl reveal"><div class="win-bar"><i></i><i></i><i></i><span class="t">Q3_Earnings_Call_Analysis.xlsx — Excel</span></div>
+      <div class="ribbon"><span>Domů</span><span>Vložení</span><span>Rozložení stránky</span><span>Vzorce</span><span>Data</span><span>Revize</span><span>Zobrazení</span></div>
+      <div class="fbar"><span class="nb" id="nb">C8</span><i>fx</i><span class="fx" id="fx">8.1</span></div>
+      <div class="sheetwrap"><div class="sheet" id="sheet"></div></div>
+      <div class="tabs"><span>Report</span><span>Přepisy</span><span>Ceny</span><span>+</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-ag" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-ag">Spusť to sám v AI agentovi</h2><p>Otevři libovolného AI agenta, vlož prompt a nech ho projít složku s přepisy.</p></div>
+    <div class="agent">
+      <div class="win"><div class="win-bar"><i></i><i></i><i></i><span class="t">fin-agent — student@mbp: ~/earnings-call-analyzer</span></div><div class="term" id="ag"></div>
+        <div style="padding:0 20px 18px"><button class="btn small ghost" style="color:#e6e6e6" id="replay" type="button">↻ Přehrát znovu</button></div></div>
+      <article class="pcard"><header><span>PDF</span><span>earnings_call_prompt.pdf</span></header><div class="body">
+        <h3>Earnings Call Analyzer</h3><div class="tag">PROMPT</div>
+        <div class="ptxt" id="ptext">Jsi buy-side analytik long/short fondu, který z textu vytahuje kvantitativní signály. Přečti přiložený přepis earnings callu a vrať jeden JSON objekt s těmito poli:
+• overall_sentiment_score: číslo 0–10 (0 = katastrofa, 10 = euforie)
+• tone_breakdown: podíl pozitivních, neutrálních a opatrných pasáží v %, součet 100
+• hedge_word_count: kolikrát zazní challenging, headwinds, softness, uncertainty, cautious, normalization, elongated, mixed, choppy nebo transitory
+• guidance_direction: raised / reaffirmed / lowered / withdrawn / not_provided
+• capex_tone: accelerating / maintained / decelerating / paused
+• q_and_a_defensiveness_score: 0–10, jak často management v Q&A uhýbá, odbíhá od tématu nebo vlastně neodpoví
+• top_three_cautious_phrases: tři doslovné citace, každá s asi 15 slovy kontextu, mluvčím a časem, pokud jsou v přepisu
+• forward_looking_specificity: quantitative_guidance / qualitative_only / refused_to_guide
+• biggest_narrative_shift_vs_prior_quarter: jedna věta o nejpodstatnější změně ve vyznění proti minulému kvartálu
+Hodnoť přísně: rutinní optimismus ze scénáře sentiment nezvyšuje. Vrať jen JSON, bez úvodu, závěru a bez markdownu.
+
+Až budeš mít JSON pro všechny přepisy (ideálně 10 firem × 4 kvartály), spoj skóre s výnosem akcie 5 obchodních dní po callu, spočítej regresi a ulož sešit Q3_Earnings_Call_Analysis.xlsx s tabulkou a grafy.</div>
+        <button class="btn" type="button" id="copyP">Kopírovat prompt</button></div></article>
+    </div>
+    <div class="cv">
+      <article><h3>Do životopisu</h3><p id="cvCz"></p><button class="btn small ghost" type="button" data-copy="cvCz">Kopírovat</button></article>
+      <article><h3>Resume bullet (EN)</h3><p id="cvEn"></p><button class="btn small ghost" type="button" data-copy="cvEn">Kopírovat</button></article>
+    </div>
+    <p class="note">Čísla v odrážkách se počítají z dat na této stránce. Do CV dej jen výsledky, které jsi sám naměřil na svých přepisech.</p>
+  </div>
+</section>
+<section class="nextwrap" aria-label="Pokračovat"><a class="next mag" href="/investi-n-stit/rebalancer/" data-key="next"><span class="dots"></span><small>Další: 2. projekt</small><b>Portfolio</b><p>Porovnej váhy s cílem a dostaneš přesné příkazy BUY a SELL.</p><span class="arrow" aria-hidden="true">→</span></a><nav class="pager" aria-label="Stránky"><a href="/fin-agent/" data-key="prev" aria-label="Předchozí: Rozcestník">←</a><a class="home" href="/fin-agent/">Stránka <b>2</b>&nbsp;z 6</a><a href="/investi-n-stit/rebalancer/" aria-label="Další: Portfolio">→</a><span><kbd>←</kbd> <kbd>→</kbd> na klávesnici</span></nav></section></main>
+<footer class="foot">Tickery ALPH–JADE jsou smyšlené ukázkové firmy · nejde o investiční doporučení · <a href="/investi-n-stit/rebalancer/">Další projekt: Portfolio Rebalancer →</a><div class="wordmark springy" aria-hidden="true">fin-agent</div></footer>
+<script>{
+/* ---------- shared helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>Number(v).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(v,d=0)=>(v<0?'−':'')+'$'+nf(Math.abs(v),d);
+const sgn=(v,d=1,suf='')=>{if(Math.abs(v)<.5*10**-d)v=0;return(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d)+suf};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(el,draw){const go=()=>{const W=el.clientWidth,H=el.clientHeight;if(W&&H)draw(W,H)};const ro=new ResizeObserver(go);ro.observe(el);return go}
+function onVisible(el,cb,th=.25){if(!el)return;const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){cb();io.disconnect()}},{threshold:th});io.observe(el)}
+function countUp(el,to,o={}){const{dec=0,dur=1200,pre='',suf=''}=o;if(reduce){el.textContent=pre+nf(to,dec)+suf;return}
+  const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-(1-k)**3;el.textContent=pre+nf(to*e,dec)+suf;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647,(s-1)/2147483646)}
+function smooth(p){if(p.length<2)return'';let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+  d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)},${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)},${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`}return d}
+const line=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join('');
+async function copyText(btn,text){const old=btn.textContent;try{await navigator.clipboard.writeText(text);btn.textContent='✓ Zkopírováno'}catch(e){btn.textContent='Označ text a zkopíruj ručně'}setTimeout(()=>btn.textContent=old,1800)}
+
+/* ---------- the pixel robot (original design) ---------- */
+const ROBOT_MAP=[
+'.......BB.......','.......BB.......','.......SS.......','...HHHHHHHHHH...','..HHHHHHHHHHHh..',
+'.KHVVVVVVVVVVhK.','.KHVVVVVVVVVVhK.','.KHVVVVVVVVVVhK.','..HVVVVVVVVVVh..','..HHHHHHHHHHHh..',
+'..HHHMmMmMmHHh..','...HHHHHHHHhh...','......NNNN......','...TTTTTTTTTt...','..TTTTTTTTTTTt..',
+'..TTCCCCTTGTTt..','..TTCCCCTTrTTt..','..TTTTTTTTTTTt..','...TTTTTTTTTt...','....LL....LL....','...FFF....FFF...'];
+const ROBOT_COL={B:'#ff4d6d',S:'#9aa3ad',H:'#f5a524',h:'#c97f12',K:'#9aa3ad',V:'#17191d',M:'#3a2608',m:'#8a5d16',N:'#9aa3ad',
+  T:'#f5a524',t:'#c97f12',C:'#57f0ff',G:'#3ddc84',r:'#ff4d6d',L:'#9aa3ad',F:'#5d636b',A:'#c97f12'};
+function robotSVG(cls=''){
+  const px=(x,y,c)=>`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`;
+  let body='',bulb='';
+  ROBOT_MAP.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;if(ch==='B')bulb+=px(x,y,ROBOT_COL.B);else body+=px(x,y,ROBOT_COL[ch])}));
+  const arm=pts=>pts.map(([x,y],i)=>px(x,y,i===pts.length-1?'#5d636b':ROBOT_COL.A)).join('');
+  const eyesO=[[4,6],[5,6],[4,7],[5,7],[10,6],[11,6],[10,7],[11,7]].map(([x,y])=>px(x,y,'#57f0ff')).join('')+px(4,6,'#c9fbff')+px(10,6,'#c9fbff');
+  const eyesC=[[4,7],[5,7],[10,7],[11,7]].map(([x,y])=>px(x,y,'#57f0ff')).join('');
+  return `<svg class="robot ${cls}" viewBox="-0.5 -0.5 17 22" shape-rendering="crispEdges" role="img" aria-label="Pixelový robot"><g class="bob"><g class="bulb">${bulb}</g>${body}`+
+    `<g class="arm-l">${arm([[1,14],[0,15],[0,16],[0,17]])}</g><g class="arm-r">${arm([[14,14],[15,15],[15,16],[15,17]])}</g>`+
+    `<g class="arm-w" style="display:none">${arm([[14,14],[15,13],[15,12],[15,11]])}</g>`+
+    `<g class="eyes"><g class="eo">${eyesO}</g><g class="ec" style="display:none">${eyesC}</g></g></g></svg>`}
+function wakeRobots(){
+  const bots=$$('svg.robot');
+  bots.forEach(svg=>{
+    const eo=$('.eo',svg),ec=$('.ec',svg),aw=$('.arm-w',svg),ar=$('.arm-r',svg);
+    const blink=()=>{eo.style.display='none';ec.style.display='';setTimeout(()=>{eo.style.display='';ec.style.display='none'},140);setTimeout(blink,2600+Math.random()*3200)};
+    if(!reduce)setTimeout(blink,1200+Math.random()*2000);
+    svg.wave=()=>{if(svg.waving)return;svg.waving=1;let n=0;const f=()=>{const up=n%2===0;aw.style.display=up?'':'none';ar.style.display=up?'none':'';if(++n<6)setTimeout(f,220);else svg.waving=0};f()};
+    svg.addEventListener('click',()=>svg.wave());
+  });
+  window.addEventListener('pointermove',e=>{for(const svg of bots){const r=svg.getBoundingClientRect();if(!r.width)continue;
+    const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height*.33),d=Math.hypot(dx,dy)||1;
+    const mx=d<r.width*.4?0:Math.round(dx/d*1.4),my=d<r.width*.4?0:Math.round(dy/d*1.2);
+    $('.eyes',svg).setAttribute('transform',`translate(${clamp(mx,-1,1)} ${clamp(my,-1,1)})`)}},{passive:true});
+}
+
+/* ---------- terminal welcome box + agent run ---------- */
+function welcomeBox(o){
+  const act=o.activity.map(([t,s])=>`<div class="row"><span>${t}</span><span>${s}</span></div>`).join('');
+  const nws=o.news.map(s=>`<div>${s}</div>`).join('');
+  return `<div class="welcome"><span class="lbl">fin-agent v2.0.0</span>
+    <div class="l"><b>${o.hello}</b>${robotSVG(o.cls||'')}<small>${o.meta}<br>${o.path}</small></div>
+    <div class="r"><h4>Nedávná aktivita</h4><div>${act}<div class="dim">… /resume pro víc</div></div>
+    <h4>${o.newsTitle||'Co je nového'}</h4><div>${nws}</div></div></div>`}
+function agentRun(el,cfg){
+  el.innerHTML=welcomeBox(cfg.box)+`<div class="tline"><span class="p">&gt;</span> <span class="typed"></span><span class="cursor"></span></div><div class="steps"></div>`;
+  const typed=$('.typed',el),steps=$('.steps',el),cur=$('.cursor',el);
+  let run=0;
+  const play=()=>{const id=++run;typed.textContent='';steps.innerHTML='';cur.style.display='';
+    let i=0;const txt=cfg.prompt;
+    const type=()=>{if(id!==run)return;i=Math.min(txt.length,i+(reduce?txt.length:3));typed.textContent=txt.slice(0,i);if(i<txt.length)setTimeout(type,14);else{cur.style.display='none';setTimeout(()=>next(0),400)}};
+    const next=k=>{if(id!==run||k>=cfg.steps.length){cfg.onDone&&id===run&&cfg.onDone();return}
+      const s=cfg.steps[k];const d=document.createElement('div');d.className='step';
+      d.innerHTML=`<div>${s.t}${s.bar?`<div class="pbar"><span class="tr"><i></i></span><em>${s.bar[0]}</em><span style="color:#8e8e92">${s.bar[1]}</span></div>`:''}${s.sub?`<span class="sub">└ ${s.sub}</span>`:''}</div>`;
+      steps.appendChild(d);requestAnimationFrame(()=>{d.classList.add('on');const b=$('.tr i',d);if(b)setTimeout(()=>b.style.width='100%',60)});
+      setTimeout(()=>{d.classList.add('done');next(k+1)},reduce?0:(s.bar?1200:700))};
+    type()};
+  onVisible(el,play,.35);
+  return play;
+}
+function setupReveal(){const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.12});$$('.reveal').forEach(n=>io.observe(n))}
+
+/* label stacked table cells for narrow screens */
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
+/* ================= vrstva efektů (web-z-inspirace) ================= */
+const FINE=matchMedia('(pointer: fine)').matches;
+const PAGE=document.body.dataset.page||'index';
+const czk=(v,d=0)=>Number(v).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+document.body.insertAdjacentHTML('afterbegin','<div id="progress" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div><canvas id="fx" aria-hidden="true"></canvas>');
+
+/* canvas s DPR, kreslí jen když je vidět */
+function loop(canvas,draw){const ctx=canvas.getContext('2d');let w=0,h=0,vis=false,raf=0;
+  const fit=()=>{const d=Math.min(devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);if(reduce||!vis)draw(ctx,w,h,0)};
+  const frame=t=>{draw(ctx,w,h,t);if(vis&&!reduce)raf=requestAnimationFrame(frame)};
+  new ResizeObserver(fit).observe(canvas);
+  new IntersectionObserver(([e])=>{vis=e.isIntersecting;cancelAnimationFrame(raf);if(vis&&!reduce)raf=requestAnimationFrame(frame)}).observe(canvas);
+  return{redraw:()=>draw(ctx,w,h,performance.now())}}
+
+/* téma: animovaný přepínač den/noc */
+(function theme(){const b=$('#tgl');if(!b)return;
+  const cur=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  const sync=()=>{const d=cur()==='dark';b.setAttribute('aria-pressed',d);b.setAttribute('aria-label',d?'Přepnout na světlý režim':'Přepnout na tmavý režim')};
+  b.addEventListener('click',e=>{const t=cur()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(_){}sync();burst(e.clientX,e.clientY,16,5,t==='dark'?['#2f5bff','#c8ff3d','#fff']:['#ffb020','#ffe58a','#ff5a5f'])});
+  sync()})();
+
+/* menu ☰ */
+(function menu(){const b=$('.menu-btn'),nav=$('.topbar .nav');if(!b||!nav)return;
+  b.addEventListener('click',()=>{const o=nav.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'✕':'☰'});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))b.click()})})();
+
+/* šipky ← → mezi stránkami (ne v polích) */
+addEventListener('keydown',e=>{if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.target.closest('input,textarea,select,[contenteditable],table'))return;
+  const a=e.key==='ArrowRight'?$('[data-key=next]'):e.key==='ArrowLeft'?$('[data-key=prev]'):null;if(a)location.href=a.href});
+const quietVT=vt=>vt&&[vt.ready,vt.finished,vt.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));
+addEventListener('pageswap',e=>quietVT(e.viewTransition));addEventListener('pagereveal',e=>quietVT(e.viewTransition));
+
+/* kawai: rozdělení na písmena (Blur In, Slot Drop, Springy) */
+function splitText(el){if(el.dataset.split)return;el.dataset.split=1;el.setAttribute('aria-label',el.textContent.replace(/\s+/g,' ').trim());let i=0;
+  const wrap=node=>[...node.childNodes].forEach(ch=>{if(ch.nodeType!==3)return wrap(ch);const f=document.createDocumentFragment();
+    ch.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){f.append(' ');return}const w=document.createElement('span');w.className='w';w.setAttribute('aria-hidden','true');
+      [...p].forEach(c=>{const s=document.createElement('span');s.className='c';s.style.setProperty('--i',i++);s.textContent=c;w.append(s)});f.append(w)});ch.replaceWith(f)});
+  wrap(el)}
+$$('.ptitle h1').forEach(h=>h.classList.add('split'));$$('.sec-h h2').forEach(h=>h.classList.add('slotin'));
+$$('.split,.slotin,.springy').forEach(splitText);
+
+/* kawai: Binary Decode / Shuffle */
+function decode(el,glyphs='01'){const fin=el.dataset.final??(el.dataset.final=el.textContent);if(reduce)return;const t0=performance.now(),dur=1000;
+  const tick=now=>{const p=Math.min(1,(now-t0)/dur),keep=Math.floor(p*fin.length);el.textContent=[...fin].map((c,k)=>k<keep||/[\s.,%°–·]/.test(c)?c:glyphs[Math.random()*glyphs.length|0]).join('');if(p<1)requestAnimationFrame(tick);else el.textContent=fin};requestAnimationFrame(tick)}
+
+/* objevování při scrollu */
+const fxIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('go','in');
+  if(t.matches('[data-decode]'))decode(t,t.dataset.decode||'01');
+  if(t.matches('[data-count]'))countUp(t,+t.dataset.count,{dec:+(t.dataset.dec||0),pre:t.dataset.pre||'',suf:t.dataset.suf||'',dur:1400});
+  fxIO.unobserve(t)}),{threshold:.2});
+$$('.split:not([data-manual]),.slotin,[data-decode],[data-count]').forEach(n=>fxIO.observe(n));
+
+/* progress čtení + parallax blobů + scroll háčky */
+const onScroll=[];let ticking=false;const blobs=$$('.blob');
+addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-innerHeight;
+  $('#progress').style.transform=`scaleX(${max>0?scrollY/max:0})`;
+  if(!reduce)blobs.forEach(b=>{const r=b.parentElement.getBoundingClientRect();b.style.transform=`translateY(${r.top*+b.dataset.speed}px)`});
+  onScroll.forEach(f=>f());ticking=false})},{passive:true});
+
+/* světlo za kurzorem, magnetická tlačítka, 3D tilt se spotlightem (delegovaně, funguje i na prvky vzniklé později) */
+if(FINE&&!reduce){const glow=$('#glow');let magEl=null,tiltEl=null;
+  addEventListener('pointermove',e=>{glow.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
+    const m=e.target.closest&&e.target.closest('.mag');if(magEl&&magEl!==m){magEl.style.transform='';magEl=null}
+    if(m){magEl=m;const r=m.getBoundingClientRect();m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.28}px,${(e.clientY-r.top-r.height/2)*.38}px)`}
+    const c=e.target.closest&&e.target.closest('.tilt');if(tiltEl&&tiltEl!==c){tiltEl.style.transform='';tiltEl=null}
+    if(c){tiltEl=c;const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;c.style.setProperty('--x',x+'px');c.style.setProperty('--y',y+'px');
+      c.style.transform=`perspective(900px) rotateX(${(y/r.height-.5)*-9}deg) rotateY(${(x/r.width-.5)*11}deg) translateY(-6px)`}},{passive:true});
+  document.documentElement.addEventListener('pointerleave',()=>{glow.style.opacity=0});
+}
+
+/* částice: konfety, jiskry, ohňostroj */
+const FXP=[];let fxRun=false;const FXC=['#00c27a','#c8ff3d','#2f5bff','#ffb020','#ff5a5f'];
+function fxLoop(){const c=$('#fx'),ctx=c.getContext('2d');if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+  ctx.clearRect(0,0,c.width,c.height);
+  for(let i=FXP.length-1;i>=0;i--){const p=FXP[i];p.vy+=p.g;p.vx*=p.drag;p.vy*=p.drag;p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;p.r+=p.vr;
+    if(p.life<=0||p.y>c.height+30){FXP.splice(i,1);continue}ctx.globalAlpha=Math.min(1,p.life);ctx.fillStyle=p.c;
+    if(p.kind==='conf'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore()}
+    else if(p.kind==='coin'){ctx.font=`${p.s}px system-ui`;ctx.fillText(p.t,p.x,p.y)}
+    else{ctx.beginPath();ctx.arc(p.x,p.y,p.s*p.life,0,7);ctx.fill()}}
+  ctx.globalAlpha=1;if(FXP.length)requestAnimationFrame(fxLoop);else fxRun=false}
+function emit(list){if(reduce)return;FXP.push(...list);if(FXP.length>900)FXP.splice(0,FXP.length-900);if(!fxRun){fxRun=true;requestAnimationFrame(fxLoop)}}
+const part=o=>({vx:0,vy:0,g:0,drag:1,life:1,decay:.02,r:0,vr:0,s:3,kind:'dot',c:FXC[Math.random()*5|0],...o});
+function confetti(x=innerWidth/2,y=innerHeight/2){emit(Array.from({length:150},(_,i)=>i%10===0
+  ?part({x,y,kind:'coin',t:['💸','🪙','📈'][i%3],vx:(Math.random()-.5)*14,vy:-Math.random()*15-4,g:.45,drag:.99,decay:.008,s:20})
+  :part({x,y,kind:'conf',vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,g:.45,drag:.99,decay:.006,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,s:6+Math.random()*6})))}
+function burst(x,y,n=14,sp=5,cols=FXC){emit(Array.from({length:n},(_,i)=>{const a=i/n*6.283+Math.random()*.3,v=sp*(.6+Math.random()*.6);return part({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.92,decay:.035,s:2.6,c:cols[i%cols.length]})}))}
+function fireworks(){for(let k=0;k<5;k++)setTimeout(()=>{const x=innerWidth*(.2+Math.random()*.6),y=innerHeight*(.15+Math.random()*.35),col=[FXC[k%5],'#fff'];
+  emit(Array.from({length:70},(_,i)=>{const a=i/70*6.283,v=3+Math.random()*4;return part({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,drag:.975,decay:.012,s:2.4,c:col[i%2]})}))},k*240)}
+addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea,select,table,svg,canvas'))return;burst(e.clientX,e.clientY,10,4)},{passive:true});
+/* vlna po kliknutí na tlačítko */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b||reduce)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span');
+  s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.append(s);setTimeout(()=>s.remove(),700)});
+$$('[data-confetti]').forEach(b=>b.addEventListener('click',e=>confetti(e.clientX,e.clientY)));
+
+/* patička: wordmark se rozsvítí pod myší */
+$$('.wordmark').forEach(w=>w.parentElement.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect();w.style.setProperty('--x',e.clientX-r.left+'px');w.style.setProperty('--y',e.clientY-r.top+'px')}));
+
+/* ================= wow prvek každé podstránky (pás pod titulkem) ================= */
+(function wow(){const pt=$('.ptitle');if(!pt||PAGE==='index')return;
+  const c=document.createElement('canvas');c.className='wow';c.setAttribute('aria-hidden','true');pt.append(c);
+  const M={x:-1,y:-1,on:false};pt.parentElement.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();M.x=e.clientX-r.left;M.y=e.clientY-r.top;M.on=M.y>0&&M.y<r.height});
+  pt.parentElement.addEventListener('pointerleave',()=>M.on=false);
+  const dark=()=>document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const hint=t=>{const h=document.createElement('span');h.className='hint';h.textContent=t;pt.append(h)};
+
+  if(PAGE==='earnings'){ // originkit Predictive Arc + hlasová vlna: tón managementu
+    hint('Přejeď myší po vlně: tvůj kurzor je mikrofon');
+    loop(c,(ctx,w,h,t)=>{ctx.clearRect(0,0,w,h);const n=Math.floor(w/9),mid=h*.55;
+      for(let i=0;i<n;i++){const x=i*9+4,k=i/n,near=M.on?Math.exp(-(((x-M.x)/120)**2)):0;
+        const a=(.25+.75*Math.abs(Math.sin(k*17+t*.002)*Math.sin(k*5.3-t*.0013)))*(1-Math.abs(k-.5)*1.3)*h*.32*(1+near*1.2);
+        ctx.fillStyle=near>.3?'rgba(200,255,61,.95)':`rgba(0,194,122,${.22+.3*(1-Math.abs(k-.5))})`;ctx.fillRect(x-2.5,mid-a,5,a*2)}
+      ctx.beginPath();for(let i=0;i<=120;i++){const k=i/120,x=k*w,y=mid-h*.28*Math.sin(k*3.1+t*.0006)*Math.cos(k*1.7);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+      ctx.strokeStyle='rgba(47,91,255,.7)';ctx.lineWidth=3;ctx.setLineDash([2,8]);ctx.stroke();ctx.setLineDash([])});
+  }
+  if(PAGE==='portfolio'){ // originkit Particle Saturn: třídy aktiv krouží po orbitách
+    hint('Myší nakloníš orbity portfolia');
+    const A=[['akcie USA','#2f5bff',.52],['akcie svět','#00c27a',.1],['dluhopisy','#c8ff3d',.18],['zlato','#ffb020',.12],['hotovost','#ff5a5f',.08]];
+    const P=Array.from({length:1100},(_,i)=>({k:i%5,a:Math.random()*6.283,r:.55+Math.random()*.5,s:.4+Math.random()}));let tx=.35,ty=0;
+    loop(c,(ctx,w,h,t)=>{ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2,R=Math.min(w*.42,h*1.4);
+      const tilt=M.on?.18+M.y/h*.4:.32,yaw=M.on?(M.x/w-.5)*.8:0;tx+=(tilt-tx)*.06;ty+=(yaw-ty)*.06;
+      for(const p of P){if(!reduce)p.a+=.0016*p.s*(1+p.k*.25);const rr=R*p.r*(.55+p.k*.11),x=Math.cos(p.a+ty)*rr,z=Math.sin(p.a+ty)*rr;
+        const y=z*tx,sz=(z>0?3.4:2.2);ctx.globalAlpha=z>0?.95:.35;ctx.fillStyle=A[p.k][1];ctx.fillRect(cx+x-sz/2,cy+y-sz/2,sz,sz)}
+      ctx.globalAlpha=1;const g=ctx.createRadialGradient(cx-8,cy-8,4,cx,cy,34);g.addColorStop(0,'#fff');g.addColorStop(.4,'#c8ff3d');g.addColorStop(1,'rgba(0,194,122,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,34,0,7);ctx.fill();
+      ctx.font='700 14px Satoshi,system-ui';ctx.textAlign='center';A.forEach((a,k)=>{const rr=R*(.55+k*.11)*1.05,ang=t*.00025+k*1.25,x=cx+Math.cos(ang+ty)*rr,y=cy+Math.sin(ang+ty)*rr*tx-10,tw=ctx.measureText(a[0]).width+22;
+        ctx.fillStyle=dark()?'rgba(10,20,64,.85)':'rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect(x-tw/2,y-13,tw,24,12);ctx.fill();ctx.fillStyle=a[1];ctx.beginPath();ctx.arc(x-tw/2+10,y-1,4,0,7);ctx.fill();ctx.fillStyle=dark()?'#fff':'#0a1440';ctx.fillText(a[0],x+5,y+4)})});
+  }
+  if(PAGE==='fraud'){ // originkit Cursor Ring Field: lupa nad čísly odhalí podezřelé cifry
+    hint('Posouvej lupu: červené cifry jsou podezřelé');
+    const R=rng(7),cell=22;let auto=0;
+    loop(c,(ctx,w,h,t)=>{ctx.clearRect(0,0,w,h);const cols=Math.ceil(w/cell),rows=Math.ceil(h/cell);
+      const lx=M.on?M.x:w/2+Math.cos(t*.0006)*w*.3,ly=M.on?M.y:h/2+Math.sin(t*.0011)*h*.25,LR=95;
+      ctx.font='600 14px JetBrains Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';const rr=rng(11);
+      for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const d=(Math.floor(rr()*10)+Math.floor(t/900+x*3+y*7))%10,bad=((x*31+y*17)%23)===0;
+        const px=x*cell+cell/2,py=y*cell+cell/2,dist=Math.hypot(px-lx,py-ly),k=Math.max(0,1-dist/LR);
+        ctx.fillStyle=k>0&&bad?`rgba(255,59,79,${.35+k*.65})`:dark()?`rgba(154,166,214,${.12+k*.7})`:`rgba(10,20,64,${.1+k*.65})`;
+        ctx.fillText(bad&&k>0?'!':d,px,py)}
+      for(let i=0;i<3;i++){const ph=reduce?i/3:(t/1300+i/3)%1;ctx.strokeStyle=`rgba(0,194,122,${(1-ph)*.7})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(lx,ly,LR*.6+ph*40,0,7);ctx.stroke()}
+      ctx.strokeStyle='rgba(200,255,61,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(lx,ly,LR*.6,0,7);ctx.stroke();
+      ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(lx+LR*.43,ly+LR*.43);ctx.lineTo(lx+LR*.75,ly+LR*.75);ctx.stroke()});
+  }
+  if(PAGE==='traders')setTimeout(()=>{ // 21st chart-lines: výnos kopie všech traderů ze žebříčku přes sebe (skutečná data)
+    let L;try{L=TR.t.map(t=>({n:t.n,g:growth(t.m).map(p=>p[1])}))}catch(_){return}
+    hint('Každá čára = kopie jednoho tradera za 30 dní · najeď myší');
+    const lo=Math.min(...L.flatMap(l=>l.g)),hi=Math.max(...L.flatMap(l=>l.g));
+    loop(c,(ctx,w,h,t)=>{ctx.clearRect(0,0,w,h);const pad=14,X=(i,n)=>pad+i/(n-1)*(w-pad*2-120),Y=v=>h-pad-(v-lo)/(hi-lo||1)*(h-pad*2),grow=reduce?1:Math.min(1,t/1500);
+      let hov=-1;if(M.on){let best=1e9;L.forEach((l,k)=>{const i=Math.round(Math.min(1,Math.max(0,(M.x-pad)/(w-pad*2-120)))*(l.g.length-1)),d=Math.abs(Y(l.g[i])-M.y);if(d<best){best=d;hov=k}})}
+      ctx.strokeStyle=dark()?'rgba(255,255,255,.25)':'rgba(10,20,64,.25)';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(pad,Y(1));ctx.lineTo(w-pad-120,Y(1));ctx.stroke();ctx.setLineDash([]);
+      L.forEach((l,k)=>{const n=Math.max(2,Math.ceil(l.g.length*grow)),up=l.g.at(-1)>=1,on=k===hov;ctx.globalAlpha=hov<0?.75:on?1:.15;ctx.lineWidth=on?3.5:1.8;ctx.strokeStyle=up?'#00c27a':'#ff5a5f';
+        ctx.beginPath();for(let i=0;i<n;i++){const x=X(i,l.g.length),y=Y(l.g[i]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()});
+      ctx.globalAlpha=1;ctx.font='600 12px Satoshi,system-ui';ctx.textBaseline='middle';ctx.textAlign='left';
+      if(hov>=0&&grow===1){const l=L[hov],v=l.g.at(-1);ctx.fillStyle=dark()?'#fff':'#0a1440';ctx.font='700 14px Satoshi,system-ui';ctx.fillText(`${l.n}  ${sgn((v-1)*100,1,' %')}`,w-pad-114,Y(v))}
+      else{ctx.fillStyle='#00a368';ctx.fillText(`${L.filter(l=>l.g.at(-1)>=1).length}× zisk`,w-pad-114,Y(hi)+6);ctx.fillStyle='#e0314a';ctx.fillText(`${L.filter(l=>l.g.at(-1)<1).length}× ztráta`,w-pad-114,Y(lo)-6)}});
+  },0);
+  if(PAGE==='copy')setTimeout(()=>{ // originkit Data Pixel Arc: skutečný počet obchodů každého politika
+    let pols;try{pols=[...DATA.pols].sort((a,b)=>b.t.length-a.t.length)}catch(_){return}
+    const max=pols[0].t.length;
+    hint('Pixelové pruhy = počet zveřejněných obchodů od 6/2025 · u Khanny je to strop API · najeď myší');
+    const cols=['#00c27a','#2f5bff','#ffb020','#ff5a5f','#7b5cff'];
+    loop(c,(ctx,w,h,t)=>{ctx.clearRect(0,0,w,h);const L=150,Rt=90,top=14,row=(h-top*2)/pols.length,px=6,gap=2,cells=Math.floor((w-L-Rt)/(px+gap));
+      const grow=reduce?1:Math.min(1,t/1400);const hov=M.on?Math.floor((M.y-top)/row):-1;ctx.textBaseline='middle';
+      pols.forEach((p,i)=>{const y=top+i*row+row/2,on=i===hov,n=Math.max(1,Math.round(p.t.length/max*cells*grow));ctx.globalAlpha=hov<0||on?1:.3;
+        ctx.font=`${on?700:600} 13px Satoshi,system-ui`;ctx.textAlign='right';ctx.fillStyle=dark()?'#cfd7ff':'#0a1440';ctx.fillText(p.n,L-12,y);
+        ctx.fillStyle=cols[i%5];for(let k=0;k<n;k++)ctx.fillRect(L+k*(px+gap),y-px/2-(on?1:0),px,px+(on?2:0));
+        ctx.textAlign='left';ctx.font='600 13px JetBrains Mono,monospace';ctx.fillStyle=dark()?'#fff':'#0a1440';ctx.fillText(czk(Math.round(p.t.length*grow)),L+n*(px+gap)+8,y)});
+      ctx.globalAlpha=1});
+  },0);
+})();
+
+$$('.brand-bot').forEach(n=>n.innerHTML=robotSVG());
+
+const G={Raised:['Zvýšen','gR','up'],Held:['Potvrzen','gH',''],Lowered:['Snížen','gL','dn'],Withdrawn:['Stažen','gL','dn'],None:['Neuveden','gN','']};
+const calls=[
+ {t:'ALPH',q:"Q3'25",s:8.1,p:46,n:38,c:16,h:6,g:'Raised',m:1.2,qa:2.1},{t:'BRVO',q:"Q3'25",s:7.4,p:41,n:40,c:19,h:11,g:'Held',m:4.4,qa:3.0},
+ {t:'CRSN',q:"Q3'25",s:3.9,p:22,n:34,c:44,h:24,g:'Lowered',m:0.6,qa:6.8},{t:'DLTA',q:"Q4'25",s:6.8,p:38,n:39,c:23,h:12,g:'Held',m:-1.9,qa:3.6},
+ {t:'ECHO',q:"Q4'25",s:3.2,p:19,n:33,c:48,h:27,g:'Lowered',m:-6.2,qa:7.4},{t:'FNTX',q:"Q4'25",s:7.9,p:44,n:39,c:17,h:8,g:'Raised',m:-0.7,qa:2.4},
+ {t:'GLEN',q:"Q1'26",s:4.1,p:24,n:36,c:40,h:17,g:'Lowered',m:-4.6,qa:6.1},{t:'HALO',q:"Q1'26",s:8.4,p:48,n:38,c:14,h:5,g:'Raised',m:2.4,qa:1.8},
+ {t:'IRON',q:"Q2'26",s:5.6,p:33,n:40,c:27,h:15,g:'Held',m:2.8,qa:4.2},{t:'JADE',q:"Q2'26",s:3.5,p:21,n:35,c:44,h:22,g:'Lowered',m:-2.3,qa:6.9}];
+let sel=0;
+const sCol=s=>s>=6?'#3ddc84':s<4.5?'#ff3b5c':'#f5c84b';
+const mv=m=>m==null?'—':sgn(m,1,'%');
+function regress(){const d=calls.filter(c=>c.m!=null),n=d.length,mx=d.reduce((a,c)=>a+c.s,0)/n,my=d.reduce((a,c)=>a+c.m,0)/n;
+  let sxy=0,sxx=0,syy=0;d.forEach(c=>{sxy+=(c.s-mx)*(c.m-my);sxx+=(c.s-mx)**2;syy+=(c.m-my)**2});const b=sxy/sxx;return{b,a:my-b*mx,r:sxy/Math.sqrt(sxx*syy),n}}
+
+/* ---- CALLSCORE ---- */
+function renderCS(){
+  $('#csRows').innerHTML=calls.map((c,i)=>`<tr class="${i===sel?'sel':''}" data-i="${i}" tabindex="0"><td>${esc(c.t)}</td><td>${esc(c.q)}</td><td style="color:${sCol(c.s)}">${c.s.toFixed(1)}</td>
+    <td><span class="tone"><i style="width:${c.s*10}%"></i></span></td><td>${c.h}</td><td class="${G[c.g][1]}">${G[c.g][0]}</td><td style="text-align:right" class="${c.m==null?'gN':c.m>=0?'gR':'gL'}">${mv(c.m)}</td></tr>`).join('');
+  const c=calls[sel];$('#kT').textContent=c.t;
+  const k1=$('#k1');k1.style.color=sCol(c.s);countUp(k1,c.s,{dec:1,dur:600});countUp($('#k2'),c.h,{dur:600});countUp($('#k3'),c.qa,{dec:1,dur:600});
+  const k4=$('#k4');k4.style.color=c.m==null?'#8b8b90':c.m>=0?'#3ddc84':'#ff3b5c';k4.textContent=mv(c.m);
+  drawBars();resetLive();
+}
+$('#csRows').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr){sel=+tr.dataset.i;renderCS()}});
+$('#csRows').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr');if(tr){sel=+tr.dataset.i;renderCS()}}});
+const bEl=$('#bars');
+const drawBars=fig(bEl,(W,H)=>{const n=calls.length,pad=4,bw=(W-pad*2)/n,top=22,bot=20,h=H-top-bot;
+  bEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}">`+calls.map((c,i)=>{const x=pad+i*bw+bw*.14,w=bw*.72,y=top+h*(1-c.s/10),on=i===sel;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${top+h-y}" fill="${c.s>=5?'#3ddc84':'#ff3b5c'}" opacity="${on?1:.72}" ${on?'stroke="#fff" stroke-width="1.5"':''}/>
+    <text x="${x+w/2}" y="${y-6}" fill="#cfd0d4" font-size="${W<300?9:11}" text-anchor="middle">${c.s.toFixed(1)}</text>
+    ${W>260?`<text x="${x+w/2}" y="${H-5}" fill="#6f7076" font-size="9.5" text-anchor="middle">${esc(c.t)}</text>`:''}`}).join('')+'</svg>'});
+/* live chart */
+const lEl=$('#live');let S=[],P=[],live=false,lr=rng(7);
+function resetLive(){const c=calls[sel];lr=rng(sel*97+13);S=[];P=[];let s=c.s,p=50;
+  for(let i=0;i<70;i++){s=clamp(s+(c.s-s)*.1+(lr()-.5)*.9,0,10);p=p+(s-5)*.3+(lr()-.5)*2.6;S.push(s);P.push(p)}drawLive()}
+function stepLive(){const c=calls[sel];let s=S.at(-1),p=P.at(-1);s=clamp(s+(c.s-s)*.1+(lr()-.5)*.9,0,10);p=p+(s-5)*.3+(lr()-.5)*2.6;S.push(s);P.push(p);S.shift();P.shift();drawLive()}
+const drawLive=fig(lEl,(W,H)=>{if(!S.length)return;const t=10,b=12,norm=a=>{const lo=Math.min(...a),hi=Math.max(...a),r=hi-lo||1;return a.map((v,i)=>[i/(a.length-1)*(W-8),t+(H-t-b)*(1-(v-lo)/r)])};
+  const ps=norm(S),pp=norm(P),grid=[.25,.5,.75].map(f=>`<line x1="0" x2="${W}" y1="${t+(H-t-b)*f}" y2="${t+(H-t-b)*f}" stroke="#202127"/>`).join('');
+  lEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#57e3f0" stop-opacity=".22"/><stop offset="1" stop-color="#57e3f0" stop-opacity="0"/></linearGradient></defs>${grid}
+   <path d="${smooth(ps)}L${ps.at(-1)[0]},${H-b}L0,${H-b}Z" fill="url(#lg)"/><path d="${smooth(ps)}" fill="none" stroke="#57e3f0" stroke-width="2.2"/><path d="${smooth(pp)}" fill="none" stroke="#f0a04b" stroke-width="2.2"/>
+   <circle cx="${ps.at(-1)[0]}" cy="${ps.at(-1)[1]}" r="4" fill="#57e3f0"/><circle cx="${pp.at(-1)[0]}" cy="${pp.at(-1)[1]}" r="4" fill="#f0a04b"/></svg>`});
+new IntersectionObserver(es=>{live=es[0].isIntersecting}).observe(lEl);
+if(!reduce)setInterval(()=>{if(live&&!document.hidden)stepLive()},900);
+
+/* ---- Excel sheet ---- */
+const sh=$('#sheet');let chartDraws=[];
+function renderSheet(){
+  const n=calls.length,hdr=7,first=8,last=first+n-1,c1=last+2,c2=c1+8,rows=c2+8;
+  const d=calls.filter(c=>c.m!=null),avgS=calls.reduce((a,c)=>a+c.s,0)/n,hedge=calls.reduce((a,c)=>a+c.h,0),low=calls.filter(c=>c.g==='Lowered').length,avgM=d.reduce((a,c)=>a+c.m,0)/d.length;
+  const L='ABCDEFG';let h='<div class="colh"><div style="grid-row:1;grid-column:1"></div></div>';
+  for(let r=2;r<=rows+1;r++)h+=`<div class="rn" style="grid-row:${r}">${r-1}</div>`;
+  h+=L.split('').map((l,i)=>`<div class="colh"><div style="grid-row:1;grid-column:${i+2}">${l}</div></div>`).join('');
+  const R=r=>r+1; // sheet row -> grid row (row 1 is column header)
+  h+=`<div class="s-title" style="grid-row:${R(1)}/span 2">Earnings Call Sentiment Report</div>
+   <div class="s-sub" style="grid-row:${R(3)}">Q3 2026 · ${n} callů ohodnoceno · přepisy analyzoval AI agent</div>
+   <div class="s-kpi" style="grid-row:${R(4)}/span 2"><div><small>Prům. sentiment</small><b>${avgS.toFixed(1)}</b></div><div><small>Hedge slova</small><b>${hedge}</b></div>
+     <div><small>Snížený výhled</small><b>${low} / ${n}</b></div><div><small>Prům. 5D pohyb</small><b class="${avgM<0?'dn':'up'}">${sgn(avgM,1,'%')}</b></div></div>`;
+  ['Ticker','Kvartál','Skóre','Pozitivní','Hedge','Výhled','5D pohyb'].forEach((t,i)=>h+=`<div class="th" style="grid-row:${R(hdr)};grid-column:${i+2}">${t}</div>`);
+  calls.forEach((c,k)=>{const r=R(first+k);h+=`<div class="td" style="grid-row:${r};grid-column:2;font-weight:700">${esc(c.t)}</div><div class="td" style="grid-row:${r};grid-column:3">${esc(c.q)}</div>
+    <div class="td" style="grid-row:${r};grid-column:4"><span class="sb ${c.s>=5?'g':'r'}" style="width:${Math.max(30,c.s*10)}%">${c.s.toFixed(1)}</span></div><div class="td" style="grid-row:${r};grid-column:5">${c.p}%</div>
+    <div class="td" style="grid-row:${r};grid-column:6">${c.h}</div><div class="td" style="grid-row:${r};grid-column:7">${G[c.g][0]}</div><div class="td ${c.m==null?'':c.m>=0?'up':'dn'}" style="grid-row:${r};grid-column:8">${mv(c.m)}</div>`});
+  const ch=(row,col,id,title,lgd)=>`<div class="s-chart" style="grid-row:${R(row)}/span 8;grid-column:${col}"><h5>${title}</h5>${lgd?`<div class="lgd">${lgd}</div>`:''}<div class="fig" id="${id}"></div></div>`;
+  h+=ch(c1,'2/6','x1','Sentiment skóre podle callu')+ch(c1,'6/9','x2','Sentiment vs pohyb ceny za 5 dní','<span><i style="background:#1d7a3b"></i>Sentiment</span><span><i style="background:#b0123a"></i>5D pohyb</span>')
+   +ch(c2,'2/6','x3','Skóre vs další 5denní pohyb','<span>každý bod = 1 call · čára = trend</span>')+ch(c2,'6/9','x4','Rozpad tónu podle callu','<span><i style="background:#1d7a3b"></i>pozit.</span><span><i style="background:#c9cdd0"></i>neutr.</span><span><i style="background:#b0123a"></i>opatr.</span></span>');
+  h+='<div class="sel-box" id="selb"></div>';
+  sh.style.gridTemplateRows=`repeat(${rows+1},var(--rh))`;sh.innerHTML=h;
+  sh._meta={first,last,n,avgS,hedge,low,avgM,hdr};
+  const g=regress(),r2=(g.r*g.r).toFixed(2),k=new Set(calls.map(c=>c.t)).size;
+  $('#cvCz').textContent=`Postavil jsem NLP model sentimentu earnings callů napojený na AI API: ohodnotil ${n} přepisů napříč ${k} tickery, skóre tónu a hedge slov jsem regresí porovnal s výnosem 5 dní po výsledcích (R² = ${r2}) a výstup automatizoval do Excel reportu.`;
+  $('#cvEn').textContent=`Built an NLP earnings-call sentiment model on an LLM API, scoring ${n} transcripts across ${k} tickers; regressed tone and hedge-word scores on 5-day post-earnings returns (R² = ${r2}) and automated the output into an Excel report.`;
+  chartDraws=[fig($('#x1'),drawX1),fig($('#x2'),drawX2),fig($('#x3'),drawX3),fig($('#x4'),drawX4)];
+}
+const ax=(W,H,l,b,t,lo,hi,step,fmt=v=>v)=>{let g='';for(let v=lo;v<=hi+1e-9;v+=step){const y=t+(H-t-b)*(1-(v-lo)/(hi-lo));g+=`<line x1="${l}" x2="${W}" y1="${y}" y2="${y}" stroke="#ececec"/><text x="${l-6}" y="${y+3.5}" font-size="10" fill="#888" text-anchor="end">${fmt(v)}</text>`}return g};
+function drawX1(W,H){const el=$('#x1'),l=26,b=18,t=16,n=calls.length,bw=(W-l)/n,y=v=>t+(H-t-b)*(1-v/10);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="JetBrains Mono,monospace">${ax(W,H,l,b,t,0,10,2)}`+calls.map((c,i)=>{const x=l+i*bw+bw*.16,w=bw*.68;
+    return `<rect x="${x}" y="${y(c.s)}" width="${w}" height="${y(0)-y(c.s)}" fill="${c.s>=5?'#1d7a3b':'#b0123a'}"/><text x="${x+w/2}" y="${y(c.s)-4}" font-size="10" text-anchor="middle" fill="#333">${c.s.toFixed(1)}</text>${W>360?`<text x="${x+w/2}" y="${H-4}" font-size="9" text-anchor="middle" fill="#888">${esc(c.t)}</text>`:''}`}).join('')+'</svg>'}
+function drawX2(W,H){const el=$('#x2'),l=26,r=34,b=10,t=10,d=calls,n=d.length,x=i=>l+(W-l-r)*i/(n-1),ys=v=>t+(H-t-b)*(1-v/10),ym=v=>t+(H-t-b)*(1-(v+8)/16);
+  const ps=d.map((c,i)=>[x(i),ys(c.s)]),pm=d.map((c,i)=>c.m==null?null:[x(i),ym(c.m)]).filter(Boolean);
+  let rt='';for(let v=-8;v<=8;v+=4)rt+=`<text x="${W-r+6}" y="${ym(v)+3.5}" font-size="10" fill="#b0123a">${v>0?'+':''}${v}%</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="JetBrains Mono,monospace">${ax(W,H,l,b,t,0,10,2)}${rt}<path d="${line(ps)}L${ps.at(-1)[0]},${ys(0)}L${l},${ys(0)}Z" fill="#1d7a3b" opacity=".07"/>
+   <path d="${line(ps)}" fill="none" stroke="#1d7a3b" stroke-width="2.4"/><path d="${line(pm)}" fill="none" stroke="#b0123a" stroke-width="2.4"/></svg>`}
+function drawX3(W,H){const el=$('#x3'),l=34,b=18,t=10,d=calls.filter(c=>c.m!=null),xs=v=>l+(W-l-8)*v/10,ym=v=>t+(H-t-b)*(1-(v+8)/16),g=regress();
+  let xt='';for(let v=0;v<=10;v+=2)xt+=`<text x="${xs(v)}" y="${H-4}" font-size="10" fill="#888" text-anchor="middle">${v}</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="JetBrains Mono,monospace">${ax(W,H,l,b,t,-8,8,4,v=>(v>0?'+':'')+v+'%')}<line x1="${xs(0)}" x2="${xs(10)}" y1="${ym(0)}" y2="${ym(0)}" stroke="#999"/>${xt}
+   <line x1="${xs(2)}" x2="${xs(9.5)}" y1="${ym(g.a+g.b*2)}" y2="${ym(g.a+g.b*9.5)}" stroke="#1d7a3b" stroke-dasharray="4 4" stroke-width="1.5"/>`+
+   d.map(c=>`<circle cx="${xs(c.s)}" cy="${ym(c.m)}" r="5" fill="${c.m>=0?'#1d7a3b':'#b0123a'}"><title>${esc(c.t)}: ${c.s} → ${mv(c.m)}</title></circle>`).join('')+
+   `<text x="${l+6}" y="${t+12}" font-size="11" fill="#333">r = ${g.r.toFixed(2)} · R² = ${(g.r*g.r).toFixed(2)}</text></svg>`}
+function drawX4(W,H){const el=$('#x4'),l=46,t=4,n=calls.length,rh=(H-t)/n,bw=W-l-4;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="JetBrains Mono,monospace">`+calls.map((c,i)=>{const y=t+i*rh+rh*.18,h=rh*.64,a=bw*c.p/100,b=bw*c.n/100;
+    return `<text x="${l-6}" y="${y+h/2+3.5}" font-size="10" fill="#666" text-anchor="end">${esc(c.t)}</text><rect x="${l}" y="${y}" width="${a}" height="${h}" fill="#1d7a3b"/><rect x="${l+a}" y="${y}" width="${b}" height="${h}" fill="#c9cdd0"/><rect x="${l+a+b}" y="${y}" width="${bw-a-b}" height="${h}" fill="#b0123a"/>`}).join('')+'</svg>'}
+sh.addEventListener('click',e=>{const r=sh.getBoundingClientRect(),gw=40,rh=36,cw=(r.width-gw)/7,x=e.clientX-r.left,y=e.clientY-r.top;
+  const col=Math.floor((x-gw)/cw),row=Math.floor(y/rh);if(col<0||row<1)return;
+  const L='ABCDEFG'[col],m=sh._meta,addr=L+row;let f='';
+  if(row===1||row===2)f='Earnings Call Sentiment Report';else if(row===4||row===5)f=['=ROUND(AVERAGE(C8:C'+m.last+'),1)','=SUM(E8:E'+m.last+')','=COUNTIF(F8:F'+m.last+',"Snížen")&" / "&COUNTA(A8:A'+m.last+')','=AVERAGE(G8:G'+m.last+')'][Math.min(3,Math.floor(col/1.75))];
+  else if(row===m.hdr)f=['Ticker','Kvartál','Skóre','Pozitivní','Hedge','Výhled','5D pohyb'][col];
+  else if(row>=m.first&&row<=m.last){const c=calls[row-m.first];f=[c.t,c.q,`=SENTIMENT(Přepisy!B${row})`,`=TONE_POS(Přepisy!B${row})`,`=COUNTHEDGE(Přepisy!B${row})`,G[c.g][0],c.m==null?'':`=Ceny!D${row}/Ceny!C${row}-1`][col]}
+  else if(row>m.last+1)f='[graf]';
+  $('#nb').textContent=addr;$('#fx').textContent=f;const sb=$('#selb');Object.assign(sb.style,{display:'block',left:gw+col*cw+'px',top:row*rh+'px',width:cw+'px',height:rh+'px'})});
+
+/* ---- analyzer ---- */
+const HEDGE=new Set('challenging challenge challenges headwind headwinds softness soft softer uncertainty uncertain uncertainties cautious caution cautiously normalization normalize normalizing elongated mixed choppy transitory pressure pressures pressured slowdown slower volatile volatility difficult weaker weakness tough moderating muted lumpy temporary delays delayed decline declined declining limited'.split(' '));
+const POS=new Set('strong stronger strength record growth grew accelerate accelerated accelerating acceleration exceeded exceed beat momentum robust confident confidence outperform outperformed expand expanded expansion improve improved improving improvement healthy solid ahead upside opportunity opportunities excited pleased raise raised raising tailwind tailwinds'.split(' '));
+const CZH=['nejist','opatrn','tlak','zpomal','výzv','obtížn','slab','pokles','volatil'],CZP=['rekord','siln','růst','rostl','zrychl','překon','spokojen','příležit','zlepš'];
+const DEFL=["not going to","won't comment","don't comment","we don't guide","too early","can't provide","cannot provide","not in a position","we'll share more","will share more","won't speculate","as we said","as i mentioned","prefer not to","i'd rather not","nebudeme komentovat","je příliš brzy"];
+const kind=w=>HEDGE.has(w)||CZH.some(s=>w.startsWith(s))?-1:POS.has(w)||CZP.some(s=>w.startsWith(s))?1:0;
+function analyze(text){
+  const T=text.replace(/\s+/g,' ').trim(),low=T.toLowerCase(),words=low.match(/[a-záčďéěíňóřšťúůýž']+/g)||[];
+  let pos=0,neg=0;const hw={};words.forEach(w=>{const k=kind(w);if(k>0)pos++;if(k<0){neg++;hw[w]=(hw[w]||0)+1}});
+  const sents=T.split(/(?<=[.!?])\s+/).filter(s=>s.length>8);let sp=0,sn=0,sc=0;const scored=[];
+  sents.forEach(s=>{const ws=s.toLowerCase().match(/[a-záčďéěíňóřšťúůýž']+/g)||[];let a=0,b=0;ws.forEach(w=>{const k=kind(w);if(k>0)a++;if(k<0)b++});if(b>a){sc++;scored.push([b-a+b*.1,s])}else if(a>b)sp++;else sn++});
+  const n=sp+sn+sc||1;let g='None';
+  if(/(withdr[ae]w\w*|suspend\w*)\s+(our\s+|the\s+)*(guidance|outlook)/i.test(T))g='Withdrawn';
+  else if(/(lower(ed|ing)?|cut(ting)?|reduc(e|ed|ing)|trim(med|ming)?)\s+(our\s+|the\s+|full[- ]year\s+|annual\s+)*(guidance|outlook|forecast)|sníž\w*\s+(výhled|odhad)/i.test(T))g='Lowered';
+  else if(/(rais(e|ed|ing)|increas(e|ed|ing)|lift(ed|ing)?)\s+(our\s+|the\s+|full[- ]year\s+|annual\s+)*(guidance|outlook|forecast)|zvýš\w*\s+(výhled|odhad)/i.test(T))g='Raised';
+  else if(/(reaffirm\w*|reiterat\w*|maintain\w*|confirm\w*)\s+(our\s+|the\s+|full[- ]year\s+|annual\s+)*(guidance|outlook)|potvrz\w*\s+(výhled|odhad)/i.test(T))g='Held';
+  const qi=low.search(/question-and-answer|questions and answers|q&a|operator|dotazy/),qa=qi>=0?low.slice(qi):low;
+  const defl=DEFL.reduce((a,p)=>a+(qa.split(p).length-1),0),qw=(qa.match(/[a-záčďéěíňóřšťúůýž']+/g)||[]),qh=qw.filter(w=>kind(w)<0).length;
+  const qad=clamp(1.5+defl*1.0+(qw.length?qh/qw.length*40:0),0,10);
+  const adj={Raised:.8,Held:.2,Lowered:-.8,Withdrawn:-1.4,None:0}[g];
+  const s=clamp(5+3.6*((pos-neg)/(pos+neg||1))+adj-Math.max(0,qad-4)*.12,0,10);
+  scored.sort((a,b)=>b[0]-a[0]);
+  const cx=sents.filter(s=>/capex|capital (expenditure|spending|investment)|kapitálov|investic/i.test(s)).join(' ');
+  const capex=!cx?'neuvedeno':/paus|halt|suspend|defer|pozastav|odlož/i.test(cx)?'pozastaven (paused)':/reduc|lower|cut|slow|decelerat|moderat|trim|sníž|zpomal/i.test(cx)?'zpomaluje (decelerating)':/increas|accelerat|step(ping)? up|expand|higher|ramp|zvyš|zrychl/i.test(cx)?'zrychluje (accelerating)':'drží (maintained)';
+  const fw=sents.filter(s=>/expect|guidance|outlook|forecast|anticipate|očekáv|výhled/i.test(s));
+  const spec=/not (going to )?(provid|giv)\w* (guidance|an outlook)|don't guide|no longer provid|withdr\w* (our )?(guidance|outlook)|nebudeme dávat výhled/i.test(T)?'odmítli výhled':fw.some(s=>/\d/.test(s))?'čísla (quantitative)':fw.length?'jen slova (qualitative)':'odmítli výhled';
+  return{s:Math.round(s*10)/10,p:Math.round(sp/n*100),c:Math.round(sc/n*100),n:0,h:neg,pos,g,qa:Math.round(qad*10)/10,defl,words:words.length,top:scored.slice(0,3).map(x=>x[1]),hw,capex,spec}}
+let last=null;
+function showRes(r){const g=regress(),pred=g.a+g.b*r.s;r.n=100-r.p-r.c;
+  const v=r.s>=6.5?['Sebevědomý tón','#3ddc84']:r.s>=4.5?['Opatrný, ale klidný tón','#f5c84b']:['Nervózní tón','#ff3b5c'];
+  const mark=s=>esc(s).replace(/[A-Za-záčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ']+/g,w=>kind(w.toLowerCase())<0?`<mark>${w}</mark>`:w);
+  const topH=Object.entries(r.hw).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([w,k])=>`${esc(w)} ×${k}`).join(' · ');
+  $('#res').innerHTML=`<div class="big"><strong style="color:${v[1]}">${r.s.toFixed(1)}</strong><span>/ 10 · ${esc($('#tk').value.toUpperCase()||'—')}</span></div>
+   <div class="verdict" style="color:${v[1]}">${v[0]}</div>
+   <small style="color:#8b8b90">Tón: pozitivní ${r.p} % · neutrální ${r.n} % · opatrný ${r.c} %</small>
+   <div class="stack3"><i style="width:${r.p}%"></i><i style="width:${r.n}%"></i><i style="width:${r.c}%"></i></div>
+   <div class="grid4"><div><small>Hedge slova</small><b style="color:#f5c84b">${r.h}</b></div><div><small>Výhled</small><b class="${G[r.g][1]}">${G[r.g][0]}</b></div>
+     <div><small>Q&amp;A obrana</small><b style="color:#57e3f0">${r.qa.toFixed(1)}</b></div><div><small>Odhad 5D pohybu</small><b class="${pred<0?'gL':'gR'}">${sgn(pred,1,'%')}</b></div>
+     <div><small>Capex tón</small><b style="font-size:15px">${r.capex}</b></div><div><small>Konkrétnost výhledu</small><b style="font-size:15px">${r.spec}</b></div></div>
+   <small style="color:#8b8b90">Odhad 5D pohybu je lineární trend z ${g.n} callů v reportu (r = ${g.r.toFixed(2)}), ne předpověď.</small>
+   ${topH?`<h4>Nejčastější opatrná slova</h4><div style="font-size:13px;color:#cfd0d4">${topH}</div>`:''}
+   ${r.top.length?`<h4>Nejopatrnější věty</h4><ol>${r.top.map(s=>`<li>${mark(s)}</li>`).join('')}</ol>`:''}`;
+  last=r;$('#addRow').disabled=false}
+$('#anForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#tx').value;if(t.trim().split(/\s+/).length<20){$('#res').innerHTML='<p class="empty">Přepis je moc krátký. Vlož aspoň pár odstavců, nebo klikni na „Vložit ukázku“.</p>';return}showRes(analyze(t))});
+$('#sample').addEventListener('click',()=>{$('#tk').value='NOVA';$('#qq').value="Q3'26";$('#tx').value=`NOVA Corp, Q3 2026 earnings call (smyšlený ukázkový přepis)
+
+Prepared remarks
+CEO: Thank you all for joining. Revenue grew 4% year over year, which was below our expectations. We saw softness in our enterprise segment and the macro environment remains challenging. Customers are taking a more cautious approach, and sales cycles have become elongated. We still delivered record subscription bookings in Europe, and we are pleased with the momentum in our new AI product.
+CFO: Gross margin was 61%, down 180 basis points, as pricing pressure and higher cloud costs weighed on results. Given the uncertainty in demand, we are lowering our full-year guidance and now expect revenue growth of 2 to 3 percent. We believe some of these headwinds are transitory, but visibility remains limited. We are also reducing capital expenditures for the rest of the year.
+
+Question-and-Answer
+Operator: Our first question comes from the line of an analyst.
+Analyst: Can you quantify how much of the slowdown is macro versus competition?
+CEO: We're not going to break that out today. It's too early to say, and the picture is mixed.
+Analyst: When do you expect enterprise demand to normalize?
+CFO: As we said, we won't speculate on timing. We remain cautious and will share more next quarter.
+Analyst: Any update on the buyback?
+CFO: We remain confident in our balance sheet and the long-term opportunity.`;$('#tx').focus()});
+$('#addRow').addEventListener('click',()=>{if(!last)return;const t=($('#tk').value||'NEW').toUpperCase().replace(/[^A-Z0-9.]/g,'').slice(0,6)||'NEW';
+  calls.push({t,q:$('#qq').value.slice(0,8)||'—',s:last.s,p:last.p,n:last.n,c:last.c,h:last.h,g:last.g,m:null,qa:last.qa});sel=calls.length-1;
+  renderCS();renderSheet();$('#addRow').disabled=true;$('#addRow').textContent='✓ Přidáno do reportu';setTimeout(()=>$('#addRow').textContent='Přidat do reportu',1800)});
+
+/* ---- agent ---- */
+const g0=regress();
+const replay=agentRun($('#ag'),{box:{hello:'Vítej zpět!',meta:'projekt 1 · earnings',path:'~/earnings-call-analyzer',
+  activity:[['1 min','Načteno 40 přepisů'],['8 min','Uložena paměť projektu'],['2 dny','Přidán loader cen']],news:['/agents pro subagenty','ctrl+b pro běh na pozadí']},
+  prompt:'@earnings_call_prompt.pdf — spusť na transcripts/',
+  steps:[{t:'Čtu <u>transcripts/</u> — 40 callů (10 firem × 4 kvartály)'},{t:'Hodnotím tón, hedge slova a výhled',bar:['40/40',' sentiment · hedge · guidance · Q&A']},
+    {t:'Páruji s pohybem ceny za 5 dní',sub:`korelace skóre a pohybu r = ${g0.r.toFixed(2)}`},{t:'Write(<u>Q3_Earnings_Call_Analysis.xlsx</u>)',sub:'1 sešit · tabulka, 4 grafy'}]});
+$('#replay').addEventListener('click',replay);
+$('#copyP').addEventListener('click',e=>copyText(e.currentTarget,$('#ptext').textContent));
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(b,$('#'+b.dataset.copy).textContent)));
+
+renderCS();renderSheet();wakeRobots();setupReveal();
+}</script>
+<a id="hub-back" href="/kvanta/" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:7px 13px;border-radius:999px;background:rgba(17,17,24,.88);color:#fff;font:600 13px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.3)">← Trading · Kvanta</a></body></html>

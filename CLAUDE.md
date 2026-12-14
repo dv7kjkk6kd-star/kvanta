@@ -1,5 +1,8 @@
 # Kvanta Terminál
 
+> **Přestěhováno 14. 12. 2026:** Kvanta je teď web pro veškerý trading. Přibyly složky laborator/ (rozcestník laboratoří), strategy-lab/ (z v-e-Trading-), trader-lab/ (z trader-lab-dashboard), kronos/ (z kronos-web), watchlist/, earnings/, copy-trader/, krypto-trader/ (tři poslední generuje build.py ve fin-agent). Workflowy .github/workflows/forecast.yml (Kronos denně) a lab-data.yml (Strategy Lab každých 15 min) commitují data sem.
+
+
 Vlastní „Bloomberg terminál“ inspirovaný open-source projektem Fincept Terminal (reel @nishantaqc + PDF „3 GitHub Repos to Build Your Own Trading Algorithm for Free“). Bez buildu, čisté HTML/CSS/JS.
 
 ## Struktura webu (od 7. 12. 2026, podle skillu web-z-inspirace)
