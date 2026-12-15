@@ -1,6 +1,6 @@
 # Strategy Lab – předávka pro Claude Code
 
-> **Pruh webu (15. 12. 2026):** Velké aplikace (kronos, trader-lab, strategy-lab, riziko-portfolia, eshop) mají nahoře tenký pruh s menu svého webu. Vkládá ho `fin-agent/weby.py` (slovník APPS, značky <!--sitebar-->), spouští ho fin-agent build.py i buildy Strategy Labu (zdroj/build_sl.py) a e-shopu (zdroj/site/build.py), které teď zapisují rovnou do stránky na webu. Ruční kopírování už není potřeba. Kronos, Trader lab a Milion pod tlakem se znovu nesestavují (automatika mění jen data).
+> **Pruh webu (15. 12. 2026):** Velké aplikace (kronos, trader-lab, strategy-lab, eshop) mají nahoře tenký pruh s menu svého webu. Vkládá ho `fin-agent/weby.py` (slovník APPS, značky <!--sitebar-->), spouští ho fin-agent build.py i buildy Strategy Labu (zdroj/build_sl.py) a e-shopu (zdroj/site/build.py), které teď zapisují rovnou do stránky na webu. Ruční kopírování už není potřeba. Kronos, Trader lab a Milion pod tlakem se znovu nesestavují (automatika mění jen data).
 
 > **Přestěhováno 14. 12. 2026:** web teď bydlí v repozitáři kvanta ve složce strategy-lab/ (https://dv7kjkk6kd-star.github.io/kvanta/strategy-lab/). deploy/index.html nahrávej do kvanta/strategy-lab/index.html, fetch_lab.py a config.json tamtéž. Workflow dat je kvanta/.github/workflows/lab-data.yml. Repozitář v-e-Trading- je archivovaný a jen přesměrovává.
 
