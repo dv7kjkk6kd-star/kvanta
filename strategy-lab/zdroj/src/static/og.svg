@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+<defs><radialGradient id="a" cx=".85" cy=".2" r=".7"><stop offset="0" stop-color="#2E6BFF"/><stop offset="1" stop-color="#2E6BFF" stop-opacity="0"/></radialGradient>
+<radialGradient id="b" cx="1" cy=".75" r=".5"><stop offset="0" stop-color="#FF3D8B" stop-opacity=".8"/><stop offset="1" stop-color="#FF3D8B" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="1200" fill="#0A1733"/><rect width="1200" height="1200" fill="url(#a)"/><rect width="1200" height="1200" fill="url(#b)"/>
+<g transform="translate(0,285)">
+<text x="80" y="150" font-family="Helvetica Neue, Arial" font-weight="800" font-size="120" fill="#fff" letter-spacing="-4">Přestaň hádat.</text>
+<text x="80" y="290" font-family="Helvetica Neue, Arial" font-weight="800" font-size="120" fill="#C8FF2E" letter-spacing="-4">Testuj.</text>
+<text x="84" y="380" font-family="Helvetica Neue, Arial" font-weight="500" font-size="40" fill="#DCE6FF">Strategy Lab · 32 strategií obchoduje skutečný trh na papíře</text>
+<rect x="0" y="560" width="1200" height="70" fill="#C8FF2E"/>
+<text x="80" y="606" font-family="Helvetica Neue, Arial" font-weight="700" font-size="30" fill="#071226">ICT ✦ skalpy ✦ swing ✦ trend ✦ kvant ✦ Buffett ✦ Dalio ✦ Bogle ✦ momentum</text>
+</g></svg>
