@@ -91,7 +91,7 @@ label>input,label>select{margin-top:4px}
 #v-trhy .wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 #v-robot,#v-riziko,#v-dcf{grid-template-columns:320px minmax(0,1fr)}
 #v-robot .wide{grid-column:1/-1}
-#v-makro,#v-agenti,#v-kopie{grid-template-columns:minmax(0,1fr)}
+#v-makro,#v-agenti{grid-template-columns:minmax(0,1fr)}
 .log{max-height:220px;overflow:auto;font:13px var(--mono);margin:0;padding:0;list-style:none}
 .log li{padding:4px 0;border-bottom:1px solid var(--ln)}
 .hm td{text-align:center;font-family:var(--mono);cursor:pointer;color:#fff}
@@ -140,7 +140,7 @@ footer{padding:0 14px 28px;color:var(--mut);font-size:13px}
 <header class="top">
  <a class="logo" href="../" title="Zpět na úvod Kvanty" style="text-decoration:none"><svg><use href="#bot"/></svg>KVANTA <span style="font-size:11px;opacity:.7">← úvod</span></a>
  <nav>
-  <a href="#trhy">Trhy</a><a href="#robot">Robot</a><a href="#kopie">Kopírovat</a><a href="#makro">Makro</a><a href="#agenti">AI agenti</a><a href="#riziko">Riziko</a><a href="#dcf">DCF</a>
+  <a href="#trhy">Trhy</a><a href="#robot">Robot</a><a href="#makro">Makro</a><a href="#agenti">AI agenti</a><a href="#riziko">Riziko</a><a href="#dcf">DCF</a>
  </nav>
  <div class="acct"><span class="badge">PAPER</span><span>Účet <b id="eq"></b></span><span>P/L <b id="pl"></b></span><span class="mut" id="clock"></span></div>
 </header>
@@ -226,24 +226,6 @@ footer{padding:0 14px 28px;color:var(--mut);font-size:13px}
 </section>
 
 <!-- KOPÍROVAT -->
-<section class="view" id="v-kopie">
- <div class="pn">
-  <h3>Obchody politiků <span class="mut">Kongres USA, zveřejněno podle STOCK Act · stav k 27. 11. 2026</span></h3>
-  <div class="kpis" id="kK"></div>
-  <div class="ac"><select id="kWho" style="max-width:280px"></select><button class="btn or" id="kBuyAll">Kopírovat všechny nákupy (rovným dílem)</button></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Politik</th><th>Ticker</th><th>Firma</th><th>Strana</th><th>Obchod</th><th>Zveřejněno</th><th class="n">Zpoždění</th><th>Částka</th><th></th></tr></thead><tbody id="kTab"></tbody></table></div>
-  <p class="note" id="kMsg" role="status"></p>
-  <p class="note">Politici hlásí obchody až se zpožděním, tady 7 až 28 dní, takže kopíruješ vždy pozdě. Zdroje: <a href="https://www.davemanuel.com/congressional-stock-trading-tracker.php">Dave Manuel</a>, <a href="https://www.benzinga.com/government-trades">Benzinga</a>, <a href="https://www.congressstock.com/trades">CongressStock</a>.</p>
- </div>
- <div class="pn">
-  <h3>Velké fondy z Wall Street <span class="mut">13F za 3. čtvrtletí 2026, stav k 30. 9., podáno 16. 11.</span></h3>
-  <div class="cols3" id="funds"></div>
-  <div class="ac" style="margin-top:12px"><select id="fSel" style="max-width:280px"></select><label style="margin:0;display:flex;gap:8px;align-items:center">Investovat %<input id="fPct" type="number" value="30" style="width:90px"></label><button class="btn or" id="fGo">Zkopírovat portfolio fondu</button></div>
-  <p class="note" id="fMsg" role="status"></p>
-  <p class="note">13F ukazuje jen americké akcie fondu a vychází 45 dní po konci čtvrtletí. Zdroje: <a href="https://www.heygotrade.com/en/news/warren-buffett-portfolio/">Gotrade</a>, <a href="https://stockhub.kr/en/insights/pershing-13f-2026-q3">StockHub (Pershing)</a>, <a href="https://stockhub.kr/en/insights/duquesne-13f-2026-q3">StockHub (Duquesne)</a>, <a href="https://www.tikr.com/blog/inside-stanley-druckenmillers-portfolio-every-move-he-made-in-the-third-quarter">TIKR</a>.</p>
- </div>
-</section>
-
 <!-- MAKRO -->
 <section class="view" id="v-makro">
  <div class="pn">
@@ -600,25 +582,6 @@ $('#pUni').addEventListener('change',()=>{PU=$$('#pUni input:checked').map(i=>i.
 ['#pStrat','#pLook','#pTop','#pReb'].forEach(id=>$(id).addEventListener('change',runP));
 $('#pGo').onclick=()=>{const W=$('#pW')._w||[],al=Math.min(100,Math.max(1,+$('#pAl').value||80))/100,cash=acct.cash*al;const msgs=[];W.forEach(([s,w])=>{if(w<=0)return;const q=qtyFor(cash*w,last(s)),e=order(s,'B',q,'Portfolio');msgs.push(e?`${s}: ${e}`:`${s} ${fmt(q,4)} ks`)});$('#pMsg').textContent=msgs.length?'Koupeno: '+msgs.join(', ')+'.':'Žádné aktivum nemá kladnou váhu.';renderTop()};
 
-/* ---------- KOPÍROVAT ---------- */
-const CONG=[['Rand Paul','R-KY','NVDA','NVIDIA','B','2026-11-09','2026-11-25','1 001–15 000 $'],['Rand Paul','R-KY','NVDA','NVIDIA','B','2026-11-07','2026-11-25','1 001–15 000 $'],['Rand Paul','R-KY','NVDA','NVIDIA','B','2026-11-05','2026-11-25','1 001–15 000 $'],['Kevin Hern','R-OK','ROK','Rockwell Automation','S','2026-11-17','2026-11-24','50 001–100 000 $'],['Kevin Hern','R-OK','ROK','Rockwell Automation','S','2026-11-17','2026-11-24','50 001–100 000 $'],['Kevin Hern','R-OK','CMI','Cummins','S','2026-11-16','2026-11-24','15 001–50 000 $'],['Kevin Hern','R-OK','ROK','Rockwell Automation','S','2026-11-16','2026-11-24','100 001–250 000 $'],['Kevin Hern','R-OK','ETN','Eaton','S','2026-11-10','2026-11-24','15 001–50 000 $'],['Kevin Hern','R-OK','PSX','Phillips 66','S','2026-11-10','2026-11-24','15 001–50 000 $'],['Kevin Hern','R-OK','STX','Seagate Technology','S','2026-11-10','2026-11-24','15 001–50 000 $'],['Kevin Hern','R-OK','ASML','ASML Holding','S','2026-11-09','2026-11-24','15 001–50 000 $'],['Kevin Hern','R-OK','INTC','Intel','S','2026-11-09','2026-11-24','15 001–50 000 $'],['Richard Blumenthal','D-CT','STLN','Starling Oncology','S','2026-11-04','2026-11-24','1 001–15 000 $'],['Robert F. Onder, Jr.','R-MO','AMP','Ameriprise Financial','S','2026-10-29','2026-11-24','1 001–15 000 $'],['Robert F. Onder, Jr.','R-MO','CMCSA','Comcast','S','2026-10-29','2026-11-24','1 001–15 000 $'],['Robert F. Onder, Jr.','R-MO','DUK','Duke Energy','S','2026-10-29','2026-11-24','15 001–50 000 $'],['Robert F. Onder, Jr.','R-MO','HPQ','HP Inc.','S','2026-10-29','2026-11-24','1 001–15 000 $'],['Robert F. Onder, Jr.','R-MO','MDT','Medtronic','S','2026-10-29','2026-11-24','1 001–15 000 $'],['Robert F. Onder, Jr.','R-MO','MDLZ','Mondelez','S','2026-10-29','2026-11-24','15 001–50 000 $'],['Robert F. Onder, Jr.','R-MO','PEP','PepsiCo','S','2026-10-29','2026-11-24','15 001–50 000 $'],['Robert F. Onder, Jr.','R-MO','PG','Procter & Gamble','S','2026-10-29','2026-11-24','15 001–50 000 $'],['Robert F. Onder, Jr.','R-MO','VZ','Verizon','S','2026-10-29','2026-11-24','1 001–15 000 $'],['Robert F. Onder, Jr.','R-MO','DIS','Walt Disney','S','2026-10-29','2026-11-24','1 001–15 000 $'],['Daniel Meuser','R-PA','NVDA','NVIDIA','S','2026-10-27','2026-11-24','1 001–15 000 $'],['Michael Rulli','R-OH','COST','Costco','S','2026-11-12','2026-11-18','1 001–15 000 $'],['James French Hill','R-AR','JBGS','JBG Smith Properties','S','2026-11-09','2026-11-13','1 001–15 000 $']].map(([who,pty,t,co,side,td,dd,amt])=>({who,pty,t,co,side,td,dd,amt,lag:Math.round((Date.parse(dd)-Date.parse(td))/864e5)}));
-const FUNDS=[{id:'brk',n:'Berkshire Hathaway',m:'Greg Abel (dříve Warren Buffett)',tot:'304,2 mld $, 30 pozic',h:[['AAPL',25.0],['AXP',15.2],['GOOGL',12.0],['KO',11.3],['BAC',8.2],['CVX',5.7],['OXY',4.8],['MCO',3.7],['CB',3.7],['KHC',2.4]],ch:['Nově: Bending Spoons (BSP)','Přikoupeno: Lennar +98 %, Delta Air Lines +12 %, Macy\'s +2,6 %','Prodáváno: Capital One −62 %, VeriSign −34 %, Nucor −15 %, Kroger −10 %, Bank of America −5,7 %','Mimo 13F: zpětný odkup vlastních akcií za 9,6 mld $']},
- {id:'ps',n:'Pershing Square',m:'Bill Ackman',tot:'30,8 mld $, 16 pozic',h:[['UBER',7.62],['AMZN',6.88],['MSFT',6.77],['META',6.67],['HHH',6.66],['BN',6.08],['QSR',5.08],['NFLX',3.48],['ICE',3.28],['ALC',3.10]],ch:['Nově: Intercontinental Exchange, Alcon, vlastní akcie Pershing Square (33,5 %, v tabulce vynechané)','Přikoupeno: Netflix +17,8 %','Prodáváno: Microsoft −34,5 %, Restaurant Brands −14,8 %, Visa −12,2 %, Meta −11,4 %, Mastercard −11,1 %, Brookfield −10,7 %','Prodáno celé: Hertz']},
- {id:'duq',n:'Duquesne Family Office',m:'Stanley Druckenmiller',tot:'4,15 mld $, 60 pozic',h:[['NTRA',29.22],['AMZN',4.6]],ch:['Největší pozice Natera 29 %, Amazon je třetí největší (4,6 %)','Nově: Somnigroup, Newmont, Barrick, Agnico Eagle (zlatotěžaři)','Přikoupeno: Seagate +180 %','Prodáno celé: Alphabet, AMD, United Airlines; výrazně sníženo TSMC −94,5 %, CRH −71 %']}];
-const PRICE={};const priceOf=async t=>{const u=UNI.find(x=>x.s===t||x.q===t||(t==='BRK.B'&&x.s==='BRK.B'));if(u&&B[u.s]&&!u.q)return last(u.s);if(PRICE[t])return PRICE[t];const v=await quote(t);PRICE[t]=v;return v};
-function renderKopie(){const who=$('#kWho').value||'',L=CONG.filter(r=>!who||r.who===who),bu=CONG.filter(r=>r.side==='B').length;const cnt={};CONG.forEach(r=>cnt[r.t]=(cnt[r.t]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>`${t} (${n}×)`).join(', ');
- $('#kK').innerHTML=[['Obchodů',CONG.length,''],['Nákupy / prodeje',`${bu} / ${CONG.length-bu}`,''],['Průměrné zpoždění',fmt(mean(CONG.map(r=>r.lag)),0)+' dní',''],['Nejčastěji',top,'']].map(([a,v,c])=>`<div class="kpi"><span>${a}</span><b class="${c}" style="font-size:15px;white-space:normal">${v}</b></div>`).join('');
- $('#kTab').innerHTML=L.map((r,i)=>`<tr><td>${esc(r.who)}</td><td><b>${esc(r.t)}</b></td><td>${esc(r.co)}</td><td>${esc(r.pty)}</td><td class="${r.side==='B'?'up':'dn'}">${r.side==='B'?'Nákup':'Prodej'} ${fD(r.td)}</td><td>${fD(r.dd)}</td><td class="n">${r.lag} d</td><td class="mono">${esc(r.amt)}</td><td><button class="btn sm" data-k="${CONG.indexOf(r)}" ${AVOK||S(r.t)?'':'disabled title="Potřebuje Alpha Vantage pro cenu"'}>${r.side==='B'?'Kopírovat':'Prodat, pokud držím'}</button></td></tr>`).join('');
- $('#funds').innerHTML=FUNDS.map(f=>`<div class="hl"><b style="font-size:15px">${esc(f.n)}</b><div class="mut">${esc(f.m)} · ${esc(f.tot)}</div><table style="margin-top:6px"><tbody>${f.h.map(([t,w])=>`<tr><td><b>${t}</b></td><td class="n">${fmt(w,1)} %</td><td style="width:45%"><div style="height:7px;background:var(--or);width:${Math.min(100,w*3)}%;border-radius:2px"></div></td></tr>`).join('')}</tbody></table><ul style="padding-left:16px;margin:8px 0 0">${f.ch.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('');
- $('#kBuyAll').disabled=!AVOK;$('#fGo').disabled=!AVOK;if(!AVOK)$('#fMsg').textContent='Kopírování potřebuje aktuální ceny z Alpha Vantage. Po připojení konektoru se tlačítka odemknou.'}
-$('#kWho').innerHTML='<option value="">Všichni politici</option>'+[...new Set(CONG.map(r=>r.who))].map(w=>`<option>${esc(w)}</option>`).join('');$('#kWho').onchange=renderKopie;
-$('#fSel').innerHTML=FUNDS.map(f=>`<option value="${f.id}">${esc(f.n)}</option>`).join('');
-$('#kTab').addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b)return;const r=CONG[+b.dataset.k],m=$('#kMsg');b.disabled=true;try{const p=await priceOf(r.t);let msg;if(r.side==='B'){const q=qtyFor(Math.min(acct.cash,5000),p),er=order(r.t,'B',q,'Kopie: '+r.who,p);msg=er||`Koupeno ${fmt(q,4)} ks ${r.t} za ${fp(p)} $ (5 000 $ na obchod).`}else{const ps=acct.pos[r.t];msg=ps?(order(r.t,'S',ps.q,'Kopie: '+r.who,p)||`Prodáno ${fmt(ps.q,4)} ks ${r.t}.`):`${r.t} nedržíš, není co prodat.`}m.textContent=msg;m.className='note'}catch(er){m.textContent=avErr(er);m.className='note dn'}b.disabled=false;renderTop()});
-let kArm=0;$('#kBuyAll').onclick=async()=>{const b=$('#kBuyAll'),T=[...new Set(CONG.filter(r=>r.side==='B').map(r=>r.t))];if(!kArm){kArm=1;b.textContent=`Koupí ${T.join(', ')} za 20 % hotovosti. Klikni znovu`;setTimeout(()=>{kArm=0;b.textContent='Kopírovat všechny nákupy (rovným dílem)'},5000);return}kArm=0;b.textContent='Kopírovat všechny nákupy (rovným dílem)';
- const per=acct.cash*.2/T.length,out=[];for(const t of T){try{const p=await priceOf(t);const er=order(t,'B',qtyFor(per,p),'Kopie: Kongres',p);out.push(er?`${t}: ${er}`:t)}catch(er){out.push(`${t}: ${avErr(er)}`)}}$('#kMsg').textContent='Hotovo: '+out.join(', ');renderTop()};
-let fArm=0;$('#fGo').onclick=async()=>{const f=FUNDS.find(x=>x.id===$('#fSel').value),b=$('#fGo'),pc=Math.min(100,Math.max(1,+$('#fPct').value||30))/100;if(!fArm){fArm=1;b.textContent=`Stáhne až ${f.h.length} cen z Alpha Vantage. Klikni znovu`;setTimeout(()=>{fArm=0;b.textContent='Zkopírovat portfolio fondu'},5000);return}fArm=0;b.textContent='Zkopírovat portfolio fondu';
- const tot=f.h.reduce((a,[,w])=>a+w,0),cash=acct.cash*pc,out=[];for(const [t,w] of f.h){try{const p=await priceOf(t),er=order(t,'B',qtyFor(cash*w/tot,p),'Kopie: '+f.n,p);out.push(er?`${t}: ${er}`:`${t} ${fmt(w/tot*100,0)} %`)}catch(er){out.push(`${t}: ${avErr(er)}`);if(er&&er.code==='av')break}}$('#fMsg').textContent='Hotovo: '+out.join(', ');$('#fMsg').className='note';renderTop()};
-
 /* ---------- MAKRO ---------- */
 const MAC=[{id:'cpi',n:'Inflace CPI, USA (meziročně)',tool:'CPI',a:{interval:'monthly'},u:'%',yoy:1,b:2.9,v:.12},{id:'fed',n:'Sazba Fedu',tool:'FEDERAL_FUNDS_RATE',a:{interval:'monthly'},u:'%',b:4.1,v:0,step:.25},{id:'une',n:'Nezaměstnanost, USA',tool:'UNEMPLOYMENT',a:{},u:'%',b:4.2,v:.07},{id:'y10',n:'Výnos 10letého dluhopisu',tool:'TREASURY_YIELD',a:{interval:'monthly',maturity:'10year'},u:'%',b:4.3,v:.13},{id:'gdp',n:'Reálné HDP, USA (mld $)',tool:'REAL_GDP',a:{interval:'quarterly'},u:'',b:24000,v:0,gdp:1},{id:'inf',n:'Inflace, USA (roční)',tool:'INFLATION',a:{},u:'%',b:2.9,v:.4,ann:1}];
 MAC.forEach((m,i)=>{const live=store.get('kv-mac-'+m.id,null);if(live&&live.d){m.d=live.d;m.live=live.at;return}const r=mul(900+i*31),n=m.ann?20:m.gdp?40:120,d=[];let x=m.b*(1+(r()-.5)*.3);const end=m.gdp?new Date(Date.UTC(2026,6,1)):m.ann?new Date(Date.UTC(2025,0,1)):new Date(Date.UTC(2026,9,1));
@@ -714,8 +677,8 @@ $('#cGo').onclick=()=>{const msg=t=>{$('#cMsg').textContent=t};const sym=($('#cS
 
 /* ---------- routing + live ---------- */
 function fillSel(){$$('.symsel').forEach(sel=>{const v=sel.value,needs=sel.id==='aSym'?60:sel.id==='rSym'?40:1;let g='';sel.innerHTML=UNI.filter(x=>B[x.s].length>=needs).map(x=>{const h=x.g!==g?(g?'</optgroup>':'')+`<optgroup label="${esc(x.g)}">`:'';g=x.g;return h+`<option value="${esc(x.s)}">${esc(x.s)} · ${esc(x.n)}</option>`}).join('')+'</optgroup>';if(v&&S(v))sel.value=v})}
-const VIEWS=['trhy','robot','kopie','makro','agenti','riziko','dcf'];
-function renderView(){const v=st.view;renderTape();renderTop();if(v==='trhy'){renderWL();renderChart();renderAcct()}else if(v==='robot'){fillRobotForm();runBT();runP()}else if(v==='kopie')renderKopie();else if(v==='makro')renderMac();else if(v==='agenti')runAgents(true);else if(v==='riziko')renderRisk(true);else renderDCF()}
+const VIEWS=['trhy','robot','makro','agenti','riziko','dcf'];
+function renderView(){const v=st.view;renderTape();renderTop();if(v==='trhy'){renderWL();renderChart();renderAcct()}else if(v==='robot'){fillRobotForm();runBT();runP()}else if(v==='makro')renderMac();else if(v==='agenti')runAgents(true);else if(v==='riziko')renderRisk(true);else renderDCF()}
 function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h='trhy';st.view=h;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+h));$$('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));renderView()}
 addEventListener('hashchange',route);
 let tick=0;

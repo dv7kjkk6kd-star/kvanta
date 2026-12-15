@@ -19,11 +19,6 @@ async def run(b,w,h,tag,mock):
         await pg.click('#rCmp');await pg.wait_for_timeout(500);await pg.click('#rOpt');await pg.wait_for_timeout(400)
         await pg.select_option('#rStrat','super');await pg.wait_for_timeout(300)
     await shot('robot',True)
-    await pg.evaluate("location.hash='#kopie'");await pg.wait_for_timeout(500)
-    if mock:
-        await pg.click('#kTab [data-k=\"0\"]');await pg.wait_for_timeout(300)
-        await pg.click('#fGo');await pg.click('#fGo');await pg.wait_for_timeout(800)
-    await shot('kopie',True)
     await pg.evaluate("location.hash='#makro'");await pg.wait_for_timeout(500)
     if mock: await pg.click('#macLoad');await pg.wait_for_timeout(500)
     await shot('makro',True)
