@@ -2,33 +2,61 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trader watchlist</title>
-<style>
-:root{--bg:#fff;--fg:#111;--line:#d0d7de}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--line:#30363d}}
-body{font:16px system-ui,sans-serif;max-width:640px;margin:2rem auto;padding:0 16px;background:var(--bg);color:var(--fg)}
-table{width:100%;border-collapse:collapse}
-th,td{padding:.5rem;border-bottom:1px solid var(--line);text-align:left}
-small{opacity:.7}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watchlist — Kvanta</title>
+<meta name="description" content="Denní sken grafů: které akcie právě splnily moje pravidlo.">
+<meta name="theme-color" content="#0b1446">
+<meta property="og:description" content="Denní sken grafů: které akcie právě splnily moje pravidlo."><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Watchlist — Kvanta"><meta property="og:image" content="https://dv7kjkk6kd-star.github.io/kvanta/og.jpg">
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="icon" type="image/svg+xml" href="../icon.svg"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=tanker@400&f[]=satoshi@500,700,900&f[]=azeret-mono@500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<h1>Watchlist</h1>
-<p id="meta">Načítám…</p>
-<table><thead><tr><th>Symbol</th><th>Cena</th><th>RSI</th><th>Pravidlo</th></tr></thead><tbody id="rows"></tbody></table>
-<p><small id="note"></small></p>
+<a class="skip" href="#main">Přeskočit na obsah</a>
+<div id="progress" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div><canvas id="confetti" aria-hidden="true"></canvas>
+<header class="top"><div class="wrap"><div class="bar">
+  <a class="logo" href="../" aria-label="Kvanta, úvod"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c8ff3d"/><path d="M6 22l6-7 5 4 9-11" stroke="#0b1446" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Kvanta</a>
+  <nav id="nav" aria-label="Stránky"><a href="../robot/">Robot</a><a href="../laborator/">Laboratoř</a><a href="../kronos/">Kronos</a><a href="../kopirovani/">Kopírovat</a><a href="../riziko/">Riziko</a><a href="../makro/">Makro</a><a href="../terminal/">Terminál</a></nav>
+  <button class="theme" type="button" aria-label="Přepnout motiv">🌙</button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+</div></div></header>
+
+<main id="main">
+<section class="hero" style="min-height:52vh">
+  <canvas id="shader" class="bg" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="proj" style="--c:var(--lime)"><span class="no">👀</span><div><h1 class="split" data-auto style="font-size:clamp(64px,10vw,150px)">Watchlist</h1><small style="color:#c9d0ff" id="meta">NAČÍTÁM…</small></div></div>
+  </div>
+</section>
+<section style="padding:70px 0">
+  <div class="wrap">
+    <div style="overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)">
+      <table style="width:100%;border-collapse:collapse;font-size:17px">
+        <thead><tr style="text-align:left;font:700 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)"><th style="padding:16px 20px">Symbol</th><th style="padding:16px 20px">Cena</th><th style="padding:16px 20px">RSI</th><th style="padding:16px 20px">Pravidlo</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p style="color:var(--mut);margin-top:18px"><small id="note"></small></p>
+  </div>
+</section>
+</main>
 <script>
+(() => {
 const $ = id => document.getElementById(id);
 fetch('watchlist.json', {cache: 'no-store'}).then(r => r.json()).then(w => {
 $('meta').textContent = `Sken ${w.mode}, data k ${w.as_of}, prověřeno ${w.scanned} z ${w.universe} grafů`;
 $('note').textContent = w.note;
 for (const h of w.hits) {
-const tr = $('rows').insertRow();
-for (const v of [h.symbol, '$' + h.price.toFixed(2), h.rsi, h.setups.join(', ')]) tr.insertCell().textContent = v;
+const tr = $('rows').insertRow(); tr.style.borderTop = '1px solid var(--line)';
+for (const v of [h.symbol, '$' + h.price.toFixed(2), h.rsi, h.setups.join(', ')]) { const c = tr.insertCell(); c.textContent = v; c.style.padding = '16px 20px'; c.className = 'num'; }
 }
-if (!w.hits.length) $('rows').insertRow().insertCell().textContent = 'Žádný graf nesplnil pravidlo.';
+if (!w.hits.length) { const c = $('rows').insertRow().insertCell(); c.colSpan = 4; c.style.padding = '16px 20px'; c.textContent = 'Žádný graf nesplnil pravidlo.'; }
 }).catch(() => { $('meta').textContent = 'Nepodařilo se načíst watchlist.json.'; });
+})();
 </script>
-<a id="hub-back" href="/kvanta/" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:7px 13px;border-radius:999px;background:rgba(17,17,24,.88);color:#fff;font:600 13px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.3)">← Trading · Kvanta</a></body>
+<footer><div class="wrap"><p class="disc">Všechno je papírové obchodování a vzdělávací projekt, ne investiční doporučení. Minulé výsledky nezaručují budoucí.</p></div><div class="wordmark" aria-hidden="true">WATCH</div></footer>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
 </html>
