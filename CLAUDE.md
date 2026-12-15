@@ -2,6 +2,8 @@
 
 > **Přestěhováno 14. 12. 2026:** Kvanta je teď web pro veškerý trading. Přibyly složky laborator/ (rozcestník laboratoří), strategy-lab/ (z v-e-Trading-), trader-lab/ (z trader-lab-dashboard), kronos/ (z kronos-web), watchlist/, earnings/, kopirovani/ (Politici a fondy) + kopirovani/krypto/ (Krypto tradeři; 15. 12. nahradily copy-trader/ a krypto-trader/, staví je fin-agent build.py v kabátu Kvanty) (tři poslední generuje build.py ve fin-agent). Workflowy .github/workflows/forecast.yml (Kronos denně) a lab-data.yml (Strategy Lab každých 15 min) commitují data sem. Zdrojový kód Strategy Labu (build.js, build_sl.py, src/, test/) je v strategy-lab/zdroj/ (dřív ~/Documents/strategy-lab, smazáno 15. 12. 2026); po buildu zkopíruj deploy/index.html do strategy-lab/index.html. README a poznámky Kronosu jsou v kronos/; upstream model Kronos se klonuje znovu (git clone https://github.com/shiyu-coder/Kronos.git kronos/Kronos).
 
+> **Pruh webu (15. 12. 2026):** Velké aplikace (kronos, trader-lab, strategy-lab, riziko-portfolia, eshop) mají nahoře tenký pruh s menu svého webu. Vkládá ho fin-agent/build.py (slovník APPS) mezi značky <!--sitebar-->. Když aplikaci znovu sestavíš, spusť potom `python3 ~/Documents/fin-agent/build.py`, jinak pruh zmizí.
+
 
 Vlastní „Bloomberg terminál“ inspirovaný open-source projektem Fincept Terminal (reel @nishantaqc + PDF „3 GitHub Repos to Build Your Own Trading Algorithm for Free“). Bez buildu, čisté HTML/CSS/JS.
 
