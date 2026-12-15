@@ -85,7 +85,7 @@ page = '''<!doctype html><html lang="cs" data-theme="dark"><head><meta charset="
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet"><link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.getItem("sl-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("kv-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="lab/lab.css?v=5"></head>
 <body>
 <div id="loading"><div class="box"><b style="font-family:var(--f-display);font-size:28px;font-weight:700">🧬 Strategy Lab</b><span id="ld-t" class="muted">Připravuji…</span><div class="pbar"><i id="ld-b" style="width:2%"></i></div><span class="muted" style="font-size:12.5px">Načítají se data trhu (NQ po minutě, denní ETF a akcie, výsledky firem, makro) a všech 32 strategií přehraje historii. Trvá to pár sekund.</span></div></div>
@@ -105,7 +105,7 @@ page = '''<!doctype html><html lang="cs" data-theme="dark"><head><meta charset="
   <nav class="lnav" id="nav"></nav>
   <main id="view"></main>
 </div>
-<script>(function(){var b=document.getElementById("themebtn"),r=document.documentElement;function l(){b.textContent=r.getAttribute("data-theme")==="light"?"🌙":"☀️"}l();b.onclick=function(){var n=r.getAttribute("data-theme")==="light"?"dark":"light";r.setAttribute("data-theme",n);try{localStorage.setItem("sl-theme",n)}catch(e){}l()}})();</script>
+<script>(function(){var b=document.getElementById("themebtn"),r=document.documentElement;function l(){b.textContent=r.getAttribute("data-theme")==="light"?"🌙":"☀️"}l();b.onclick=function(){var n=r.getAttribute("data-theme")==="light"?"dark":"light";r.setAttribute("data-theme",n);try{localStorage.setItem("kv-theme",n)}catch(e){}l()}})();</script>
 <script src="lab/app.js?v=5"></script>
 </body></html>
 '''

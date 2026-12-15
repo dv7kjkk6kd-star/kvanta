@@ -155,5 +155,5 @@ h1.tx::after{content:"";display:block;height:4px;width:min(220px,40%);margin-top
 @keyframes reveal{from{clip-path:circle(0 at var(--vx,50%) var(--vy,0))}to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,0))}}
 .themebtn{transition:transform .5s var(--bounce)}.themebtn:hover{transform:rotate(25deg) scale(1.1)}
 
-@media (max-width:860px){.radar{grid-template-columns:1fr}.dice{grid-template-columns:1fr;padding:24px}.dice-l{height:170px}.hero-wrap{padding:22px 16px 0}.hero-wrap .hero{margin:0 -16px}.cta-end.foot{padding:36px 20px}}
+@media (max-width:860px){.radar{grid-template-columns:1fr}.card.dice{grid-template-columns:minmax(0,1fr);padding:24px}.dice-l{height:170px}.hero-wrap{padding:22px 16px 0}.hero-wrap .hero{margin:0 -16px}.cta-end.foot{padding:36px 20px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}.split .c,.rv{opacity:1!important;filter:none!important;transform:none!important}.aura,.blobs{display:none}}
