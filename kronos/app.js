@@ -577,9 +577,9 @@ document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', asyn
 (function theme() {
   const b = document.querySelector('.theme'); if (!b) return;
   const set = dark => { document.documentElement.classList.toggle('dark', dark); b.textContent = dark ? '☀️' : '🌙'; b.setAttribute('aria-label', dark ? 'Přepnout na světlý režim' : 'Přepnout na tmavý režim'); };
-  let dark = false; try { dark = localStorage.getItem('kronosDark') === '1'; } catch {}
+  let dark = false; try { dark = localStorage.getItem('kv-theme') === 'dark'; } catch {}  // stejný motiv jako zbytek Kvanty
   set(dark);
-  b.addEventListener('click', () => { dark = !dark; set(dark); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); try { localStorage.setItem('kronosDark', dark ? '1' : '0'); } catch {} });
+  b.addEventListener('click', () => { dark = !dark; set(dark); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); try { localStorage.setItem('kv-theme', dark ? 'dark' : 'light'); } catch {} });
 })();
 
 /* ---------- menu ☰ ---------- */
