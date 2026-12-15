@@ -80,7 +80,7 @@ theme += open(ROOT / 'src' / 'v4.css', encoding='utf-8').read()
 page = '''<!doctype html><html lang="cs" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strategy Lab</title><meta name="description" content="32 obchodních strategií obchoduje reálný trh na papíře, samy se hodnotí a učí.">
 <meta name="theme-color" content="#0A1733">
-<meta property="og:type" content="website"><meta property="og:title" content="Strategy Lab – přestaň hádat, testuj"><meta property="og:description" content="32 obchodních strategií obchoduje skutečný trh na papíře, samy se hodnotí a učí."><meta property="og:image" content="https://dv7kjkk6kd-star.github.io/v-e-Trading-/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="Strategy Lab – přestaň hádat, testuj"><meta property="og:description" content="32 obchodních strategií obchoduje skutečný trh na papíře, samy se hodnotí a učí."><meta property="og:image" content="https://dv7kjkk6kd-star.github.io/kvanta/strategy-lab/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet"><link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
@@ -126,3 +126,14 @@ import shutil
 for f in (ROOT / 'src' / 'static').iterdir():
     if f.name == 'og.svg': continue  # jen zdroj pro og.png
     shutil.copy(f, S / f.name); shutil.copy(f, ROOT / 'deploy' / f.name)
+
+# rovnou stránka na webu (kvanta/strategy-lab/) + pruh s menu Kvanty nahoře (společný vzhled webů je ve fin-agent/weby.py)
+import subprocess, sys
+WEB = ROOT.parent
+for f in ['index.html', 'icon.svg', 'favicon.png', 'apple-touch-icon.png', 'og.png']:
+    shutil.copy(ROOT / 'deploy' / f, WEB / f)
+weby = pathlib.Path.home() / 'Documents' / 'fin-agent' / 'weby.py'
+if weby.exists():
+    subprocess.run([sys.executable, str(weby), '/kvanta/strategy-lab/'], check=True)
+else:
+    print('POZOR: chybí', weby, '– stránka je bez pruhu s menu Kvanty')

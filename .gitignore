@@ -3,3 +3,6 @@ tests/shots/
 __pycache__/
 kronos/Kronos/
 kronos/forecast.png
+strategy-lab/zdroj/dist/
+strategy-lab/zdroj/out/
+strategy-lab/zdroj/deploy/
